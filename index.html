@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de français · A1–B1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f7f3ea; --card: #fffdf8; --ink: #1f2a44; --ink-soft: #4a5570; --muted: #7a8296;
+  --line: #e4dccb; --rule: #d9e2f1; --accent: #2747a8; --accent-soft: #e8edfa;
+  --red: #c23b2e; --red-soft: #fbe9e6; --green: #2f7a46; --green-soft: #e5f3e9; --amber: #a3650d; --amber-soft: #fbf0dc;
+  --radius: 14px; --shadow: 0 1px 2px rgba(31,42,68,.06), 0 6px 24px rgba(31,42,68,.06);
+  --head: "Fraunces", Georgia, "Times New Roman", serif; --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55;
+  background-image: linear-gradient(var(--paper) 0, var(--paper) 100%); }
+.wrap { max-width: 880px; margin: 0 auto; padding: 28px 20px 60px; }
+header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 2px solid var(--ink); margin-bottom: 26px; }
+.brand h1 { font-family: var(--head); font-weight: 650; font-size: 34px; line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+.brand h1 .dot { color: var(--red); }
+.brand p { margin: 4px 0 0; color: var(--ink-soft); font-size: 15px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink-soft); }
+.chip b { color: var(--ink); font-weight: 600; }
+h2 { font-family: var(--head); font-weight: 650; font-size: 22px; margin: 0 0 14px; }
+h3 { font-family: var(--head); font-weight: 650; font-size: 17px; margin: 0 0 8px; }
+.lead { color: var(--ink-soft); margin: -6px 0 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.mode { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 16px;
+  cursor: pointer; font: inherit; color: inherit; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; position: relative; }
+.mode:hover { transform: translateY(-2px); border-color: var(--accent); }
+.mode:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.mode.selected { border: 2px solid var(--accent); padding: 17px 17px 15px; }
+.mode .t { font-family: var(--head); font-size: 19px; font-weight: 650; display: block; margin-bottom: 4px; }
+.mode .d { color: var(--ink-soft); font-size: 14.5px; display: block; }
+.mode .tag { position: absolute; top: 14px; right: 14px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); }
+.mode .tag.red { background: var(--red-soft); color: var(--red); }
+.mode[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-top: 18px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pill { font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.pill.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn { font: inherit; font-weight: 600; font-size: 16px; padding: 11px 22px; border-radius: 10px; border: none; cursor: pointer;
+  background: var(--accent); color: #fff; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.small { padding: 7px 14px; font-size: 14.5px; }
+.linkish { background: none; border: none; color: var(--ink-soft); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; padding: 0; }
+input.num { width: 76px; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.topics { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 680px) { .topics { grid-template-columns: 1fr; } .brand h1 { font-size: 28px; }
+  .prompt { font-size: 21px; line-height: 30px; } .qcard { padding: 24px 18px 20px 28px; } .qcard::before { left: 14px; }
+  .answer .btn { flex: 1 1 100%; } }
+.topic { display: block; width: 100%; text-align: left; font: inherit; font-size: 15.5px; padding: 10px 14px; margin-bottom: 8px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; color: var(--ink); }
+.topic:hover { border-color: var(--accent); }
+.topic.on { background: var(--accent-soft); border-color: var(--accent); }
+.sec-label { font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+/* Quiz */
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; color: var(--ink-soft); font-size: 15px; }
+.progress { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+.progress > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+.timer { font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.timer.slow { background: var(--amber-soft); color: var(--amber); border-color: #efd7ad; }
+.qcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 30px 26px 24px 34px; position: relative; overflow: hidden; }
+.qcard::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: #efc3bd; }
+.prompt { font-family: var(--head); font-size: 25px; line-height: 34px; font-weight: 500; margin: 0 0 22px; }
+.blank { display: inline-block; min-width: 90px; border-bottom: 3px solid var(--red); margin: 0 3px 0 1px; transform: translateY(-4px); }
+.hint { font-family: var(--body); font-size: 15px; color: var(--ink-soft); }
+.answer { display: flex; gap: 10px; flex-wrap: wrap; }
+.answer input { flex: 1 1 260px; min-width: 0; width: 100%; font: inherit; font-size: 20px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); }
+.accents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.accents button { font: inherit; font-size: 16px; min-width: 38px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; color: var(--ink); }
+.accents button:hover { border-color: var(--accent); }
+.qfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--muted); font-size: 14px; flex-wrap: wrap; gap: 8px; }
+.err { color: var(--red); font-size: 14px; min-height: 20px; margin-top: 8px; }
+
+/* Results */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
+@media (max-width: 560px) { .hero { grid-template-columns: 1fr; justify-items: start; } }
+.ring { width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; }
+.ring > div { width: 112px; height: 112px; border-radius: 50%; background: var(--card); display: grid; place-items: center; text-align: center; }
+.ring .big { font-family: var(--head); font-size: 34px; font-weight: 650; line-height: 1; }
+.ring .small { font-size: 13px; color: var(--ink-soft); }
+.stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14.5px; }
+.stat b { display: block; font-size: 18px; font-family: var(--head); }
+.levels { display: grid; gap: 10px; }
+.lvl { display: grid; grid-template-columns: 38px 1fr 64px; align-items: center; gap: 10px; font-size: 15px; }
+.lvl .track { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.lvl .fill { height: 100%; background: var(--green); border-radius: 999px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagc { font-size: 14px; padding: 5px 11px; border-radius: 999px; background: var(--red-soft); color: var(--red); border: 1px solid #f2cdc7; }
+.tagc.amber { background: var(--amber-soft); color: var(--amber); border-color: #efd7ad; }
+.tagc.green { background: var(--green-soft); color: var(--green); border-color: #c6e3cf; }
+.weak { border-left: 4px solid var(--red); padding: 8px 0 8px 14px; margin-bottom: 12px; border-radius: 0; }
+.weak .n { color: var(--ink-soft); font-size: 14px; }
+.weak .tip { font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
+.qlist { list-style: none; padding: 0; margin: 0; }
+.qitem { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+.qitem:first-child { border-top: none; }
+.mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.mark.right { background: var(--green-soft); color: var(--green); }
+.mark.accent { background: var(--amber-soft); color: var(--amber); }
+.mark.wrong { background: var(--red-soft); color: var(--red); }
+.qmeta { font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+.qmeta .slowtag { color: var(--amber); font-weight: 600; }
+.qp { font-family: var(--head); font-size: 17px; margin-bottom: 4px; }
+.qa { font-size: 15px; }
+.qa .yours { color: var(--red); text-decoration: line-through; text-decoration-thickness: 1px; }
+.qa .yours.ok { color: var(--green); text-decoration: none; }
+.qa .correct { color: var(--green); font-weight: 600; }
+.qwhy { font-size: 14.5px; color: var(--ink-soft); margin-top: 3px; }
+.qwhy b { color: var(--ink); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.sessions { font-size: 14.5px; color: var(--ink-soft); }
+.sessions div { display: flex; justify-content: space-between; border-top: 1px dashed var(--line); padding: 5px 0; }
+footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; text-align: center; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Quiz de français<span class="dot">.</span></h1>
+      <p>A1 – B1 grammar and vocabulary · new sentences every time</p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <!-- HOME -->
+  <section id="home">
+    <h2>What would you like to practise?</h2>
+    <p class="lead">Pick a mode, choose how many questions, and press Start. Corrections come at the end.</p>
+    <div class="grid" id="modes"></div>
+    <div class="panel hidden" id="topicPanel">
+      <h3>Choose a topic</h3>
+      <div class="topics">
+        <div><p class="sec-label">Core · A1–A2</p><div id="coreTopics"></div></div>
+        <div><p class="sec-label">B1</p><div id="b1Topics"></div></div>
+      </div>
+    </div>
+    <div class="panel hidden" id="countPanel">
+      <h3 id="countTitle">How many questions?</h3>
+      <div class="row" id="counts"></div>
+      <div class="row" style="margin-top:18px; justify-content: space-between">
+        <span class="hint" id="countHint"></span>
+        <button class="btn" id="startBtn">Start</button>
+      </div>
+    </div>
+    <div class="panel" id="historyPanel">
+      <h3>Your recent sessions</h3>
+      <div class="sessions" id="sessions"></div>
+      <div class="row" style="margin-top:12px; justify-content: flex-end">
+        <button class="linkish" id="clearBtn">Clear my history</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="qhead"><span id="qcount"></span><span class="timer" id="timer">0s</span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qcard">
+      <p class="prompt" id="prompt"></p>
+      <form class="answer" id="answerForm" autocomplete="off">
+        <input id="answer" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your answer">
+        <button class="btn" type="submit" id="nextBtn">Next</button>
+      </form>
+      <div class="accents" id="accents" aria-label="Insert accented letters"></div>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="qfoot">
+      <span>Press Enter to go to the next question. No corrections until the end.</span>
+      <button class="linkish" id="stopBtn">Stop and see my results</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="panel hero" style="margin-top:0">
+      <div class="ring" id="ring"><div><span class="big" id="pct"></span><span class="small" id="frac"></span></div></div>
+      <div>
+        <h2 id="verdict" style="margin-bottom:4px"></h2>
+        <div class="hint" id="modeLine"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:18px">
+      <div class="panel" style="margin-top:0"><h3>By level</h3><div class="levels" id="levels"></div></div>
+      <div class="panel" style="margin-top:0"><h3>Types of mistakes</h3><div class="tags" id="kinds"></div></div>
+    </div>
+    <div class="panel" id="weakPanel"><h3>Weak areas</h3><div id="weak"></div></div>
+    <div class="panel" id="slowPanel"><h3>Slow answers (over 40 seconds)</h3><div id="slow"></div></div>
+    <div class="panel" id="strongPanel"><h3>Strong areas</h3><div class="tags" id="strong"></div></div>
+    <div class="panel"><h3>Every question</h3><ul class="qlist" id="qlist"></ul></div>
+    <div class="actions">
+      <button class="btn" id="downloadBtn">Download report (.txt)</button>
+      <button class="btn ghost" id="againBtn">Practise again</button>
+      <button class="btn ghost" id="homeBtn">Back to the menu</button>
+    </div>
+  </section>
+
+  <footer>Your scores and saved mistakes stay in this browser only.</footer>
+</div>
+
+<script>
+/* French quiz core logic (port of french_quiz.py v4). No DOM code here. */
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Random helpers
+// ---------------------------------------------------------------------------
+const R = {
+  rand: Math.random,
+  choice(a) { return a[Math.floor(this.rand() * a.length)]; },
+  weighted(items, weights) {
+    const total = weights.reduce((s, w) => s + w, 0);
+    let r = this.rand() * total;
+    for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r < 0) return items[i]; }
+    return items[items.length - 1];
+  },
+  shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  },
+  sample(a, n) { return this.shuffle(a.slice()).slice(0, n); },
+};
+
+const VOWELS = "aeiouyàâäéèêëîïôöûùüœh";
+const startsVowel = w => !!w && VOWELS.includes(w[0].toLowerCase());
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// ---------------------------------------------------------------------------
+// Verbs
+// ---------------------------------------------------------------------------
+const IRREGULAR_PRESENT = {
+  "être": ["suis", "es", "est", "sommes", "êtes", "sont"],
+  "avoir": ["ai", "as", "a", "avons", "avez", "ont"],
+  "aller": ["vais", "vas", "va", "allons", "allez", "vont"],
+  "faire": ["fais", "fais", "fait", "faisons", "faites", "font"],
+  "venir": ["viens", "viens", "vient", "venons", "venez", "viennent"],
+  "prendre": ["prends", "prends", "prend", "prenons", "prenez", "prennent"],
+  "pouvoir": ["peux", "peux", "peut", "pouvons", "pouvez", "peuvent"],
+  "vouloir": ["veux", "veux", "veut", "voulons", "voulez", "veulent"],
+  "dire": ["dis", "dis", "dit", "disons", "dites", "disent"],
+  "voir": ["vois", "vois", "voit", "voyons", "voyez", "voient"],
+  "sortir": ["sors", "sors", "sort", "sortons", "sortez", "sortent"],
+  "partir": ["pars", "pars", "part", "partons", "partez", "partent"],
+  "lire": ["lis", "lis", "lit", "lisons", "lisez", "lisent"],
+  "écrire": ["écris", "écris", "écrit", "écrivons", "écrivez", "écrivent"],
+  "boire": ["bois", "bois", "boit", "buvons", "buvez", "boivent"],
+  "mettre": ["mets", "mets", "met", "mettons", "mettez", "mettent"],
+  "finir": ["finis", "finis", "finit", "finissons", "finissez", "finissent"],
+  "choisir": ["choisis", "choisis", "choisit", "choisissons", "choisissez", "choisissent"],
+  "devoir": ["dois", "dois", "doit", "devons", "devez", "doivent"],
+  "savoir": ["sais", "sais", "sait", "savons", "savez", "savent"],
+  "attendre": ["attends", "attends", "attend", "attendons", "attendez", "attendent"],
+};
+const FUTURE_STEMS = { "être": "ser", "avoir": "aur", "aller": "ir", "faire": "fer", "venir": "viendr",
+  "pouvoir": "pourr", "vouloir": "voudr", "voir": "verr", "devoir": "devr", "savoir": "saur" };
+const PARTICIPLES = { "être": "été", "avoir": "eu", "aller": "allé", "faire": "fait", "venir": "venu", "prendre": "pris",
+  "pouvoir": "pu", "vouloir": "voulu", "dire": "dit", "voir": "vu", "sortir": "sorti", "partir": "parti", "lire": "lu",
+  "écrire": "écrit", "boire": "bu", "mettre": "mis", "finir": "fini", "choisir": "choisi", "devoir": "dû", "savoir": "su" };
+const ETRE_VERBS = new Set(["aller", "venir", "sortir", "partir", "arriver", "rester", "rentrer"]);
+const EASY_IRREGULARS = new Set(["être", "avoir", "aller", "faire"]);
+const ALL_T = ["present", "passé composé", "imparfait", "futur simple", "conditional"];
+const VERBS = {
+  "jouer": ["au tennis", ALL_T], "parler": ["avec les voisins", ALL_T], "travailler": ["dans un café", ALL_T],
+  "regarder": ["un film", ALL_T], "écouter": ["la radio", ALL_T], "préparer": ["le dîner", ALL_T],
+  "chercher": ["un appartement", ALL_T],
+  "arriver": ["à la gare à 8 heures", ["present", "passé composé", "imparfait", "futur simple"]],
+  "rester": ["à la maison", ALL_T], "rentrer": ["tard", ALL_T],
+  "finir": ["le travail à 18 heures", ["present", "passé composé", "imparfait", "futur simple"]],
+  "choisir": ["un dessert", ALL_T],
+  "être": ["à la maison le soir", ["present", "imparfait", "futur simple", "conditional"]],
+  "avoir": ["beaucoup de travail", ["present", "passé composé", "imparfait", "futur simple"]],
+  "aller": ["au marché", ALL_T], "faire": ["les courses", ALL_T], "venir": ["en ville", ALL_T],
+  "prendre": ["le bus", ALL_T],
+  "pouvoir": ["sortir le soir", ["present", "imparfait", "futur simple", "conditional"]],
+  "vouloir": ["un café", ["present", "imparfait", "conditional"]],
+  "dire": ["bonjour aux voisins", ALL_T], "voir": ["des amis", ALL_T], "sortir": ["avec des amis", ALL_T],
+  "partir": ["en vacances", ALL_T], "lire": ["le journal", ALL_T], "écrire": ["des e-mails", ALL_T],
+  "boire": ["un café", ALL_T], "mettre": ["un manteau", ALL_T],
+};
+const PRES_ER = ["e", "es", "e", "ons", "ez", "ent"];
+const IMP_END = ["ais", "ais", "ait", "ions", "iez", "aient"];
+const FUT_END = ["ai", "as", "a", "ons", "ez", "ont"];
+const AVOIR_P = IRREGULAR_PRESENT["avoir"], ETRE_P = IRREGULAR_PRESENT["être"];
+const AVOIR_IMP = ["avais", "avais", "avait", "avions", "aviez", "avaient"];
+
+function present(v, p) { return IRREGULAR_PRESENT[v] ? IRREGULAR_PRESENT[v][p] : v.slice(0, -2) + PRES_ER[p]; }
+function imparfait(v, p) { const stem = v === "être" ? "ét" : present(v, 3).slice(0, -3); return stem + IMP_END[p]; }
+function futStem(v) { return FUTURE_STEMS[v] || (v.endsWith("re") ? v.slice(0, -1) : v); }
+function futur(v, p) { return futStem(v) + FUT_END[p]; }
+function conditional(v, p) { return futStem(v) + IMP_END[p]; }
+function participle(v) { return PARTICIPLES[v] || v.slice(0, -2) + "é"; }
+function agree(pp, g, n) {
+  if (pp.endsWith("s")) return pp + (g === "f" ? "e" : "") + (g === "f" && n === "p" ? "s" : "");
+  return pp + (g === "f" ? "e" : "") + (n === "p" ? "s" : "");
+}
+function passeCompose(v, p, g = "m", n = "s") {
+  return ETRE_VERBS.has(v) ? `${ETRE_P[p]} ${agree(participle(v), g, n)}` : `${AVOIR_P[p]} ${participle(v)}`;
+}
+function form(v, t, p, g = "m", n = "s") {
+  if (t === "passé composé") return passeCompose(v, p, g, n);
+  return { "present": present, "imparfait": imparfait, "futur simple": futur, "conditional": conditional }[t](v, p);
+}
+
+const SUBJECTS = [["je", 0, "mf", "s"], ["tu", 1, "mf", "s"], ["il", 2, "m", "s"], ["elle", 2, "f", "s"],
+  ["nous", 3, "mf", "p"], ["vous", 4, "mf", "sp"], ["ils", 5, "m", "p"], ["elles", 5, "f", "p"],
+  ["Pierre", 2, "m", "s"], ["Marie", 2, "f", "s"], ["mes parents", 5, "m", "p"], ["mes sœurs", 5, "f", "p"]];
+const PERSON_NAMES = ["je", "tu", "il/elle", "nous", "vous", "ils/elles"];
+const CUES = {
+  "present": ["D'habitude, ", "Tous les jours, ", "Le samedi, ", "En général, "],
+  "passé composé": ["Hier, ", "La semaine dernière, ", "Hier soir, ", "Samedi dernier, "],
+  "imparfait": ["Autrefois, ", "Quand j'étais enfant, ", "À cette époque-là, "],
+  "futur simple": ["Demain, ", "L'année prochaine, ", "La semaine prochaine, "],
+};
+const TENSE_TOPIC = { "present": "Present tense", "passé composé": "Passé composé", "imparfait": "Imparfait",
+  "futur simple": "Futur simple", "conditional": "Conditional" };
+
+function eachGN(genders, numbers, fn) { for (const g of genders) for (const n of numbers) fn(g, n); }
+function setDefault(obj, k, v) { if (!(k in obj)) obj[k] = v; }
+
+function genVerb(tense = null) {
+  const candidates = Object.keys(VERBS).filter(v => tense === null || VERBS[v][1].includes(tense));
+  const verb = R.choice(candidates);
+  const [comp, tenses] = VERBS[verb];
+  tense = tense || R.choice(tenses);
+  const [subj, p, genders, numbers] = R.choice(SUBJECTS);
+  const answers = [];
+  eachGN(genders, numbers, (g, n) => { const f = form(verb, tense, p, g, n); if (!answers.includes(f)) answers.push(f); });
+  let gap = (subj === "je" && startsVowel(answers[0])) ? `j'______ (${verb})` : `${subj} ______ (${verb})`;
+  let cue, tag = "";
+  if (tense === "conditional") {
+    const ai = AVOIR_IMP[p];
+    if (subj === "il" || subj === "ils") cue = `S'${subj} ${ai} plus de temps, `;
+    else cue = `Si ${subj === "je" ? "j'" : subj + " "}${ai} plus de temps, `;
+    const pron = { "Pierre": "il", "Marie": "elle", "mes parents": "ils", "mes sœurs": "elles" }[subj];
+    if (pron) gap = `${pron} ______ (${verb})`;
+  } else {
+    cue = R.choice(CUES[tense]);
+    if (tense === "futur simple") tag = "  (futur simple)";
+  }
+  const prompt = cap(`${cue}${gap} ${comp}.${tag}`);
+  const alt = {};
+  for (const t of ALL_T) {
+    if (t === tense) continue;
+    eachGN(genders, numbers, (g, n) => setDefault(alt, form(verb, t, p, g, n), [`Wrong tense (${t} instead of ${tense})`, `__HINT__${tense}`]));
+  }
+  for (let q = 0; q < 6; q++) if (q !== p) setDefault(alt, form(verb, tense, q),
+    ["Wrong person (ending)", `That's the ${PERSON_NAMES[q]} form. The subject here is “${subj}”.`]);
+  setDefault(alt, verb, ["Not conjugated", "You left the verb in the infinitive. Conjugate it for the subject."]);
+  answers.forEach(a => delete alt[a]);
+  let topic, level;
+  if (tense === "passé composé") { topic = ETRE_VERBS.has(verb) ? "Passé composé (être)" : "Passé composé (avoir)"; level = "A2"; }
+  else if (tense === "present") {
+    const reg = verb.endsWith("er") && !IRREGULAR_PRESENT[verb];
+    topic = reg ? "Present tense (-er verbs)" : "Present tense (irregular)";
+    level = ((verb.endsWith("er") && verb !== "aller") || EASY_IRREGULARS.has(verb)) ? "A1" : "A2";
+  } else if (tense === "conditional") { topic = "Conditional"; level = "B1"; }
+  else { topic = TENSE_TOPIC[tense]; level = "A2"; }
+  return { prompt, answers, topic, level, alt };
+}
+
+// ---------------------------------------------------------------------------
+// COD / COI
+// ---------------------------------------------------------------------------
+const COD_VERBS = [["voir", "vois", "vois", "vu", ""], ["appeler", "appelles", "appelle", "appelé", ""],
+  ["aider", "aides", "aide", "aidé", ""], ["inviter", "invites", "invite", "invité", ""],
+  ["attendre", "attends", "attends", "attendu", ""], ["écouter", "écoutes", "écoute", "écouté", ""]];
+const COI_VERBS = [["parler", "parles", "parle", "parlé", ""], ["téléphoner", "téléphones", "téléphone", "téléphoné", ""],
+  ["écrire", "écris", "écris", "écrit", ""], ["répondre", "réponds", "réponds", "répondu", ""],
+  ["envoyer", "envoies", "envoie", "envoyé", "un message"], ["dire", "dis", "dis", "dit", "bonjour"]];
+const PERSONS = [["Marie", "f", "s", "à Marie"], ["Paul", "m", "s", "à Paul"], ["ta voisine", "f", "s", "à ta voisine"],
+  ["ton frère", "m", "s", "à ton frère"], ["tes parents", "m", "p", "à tes parents"], ["tes amies", "f", "p", "à tes amies"],
+  ["les enfants", "m", "p", "aux enfants"], ["le professeur", "m", "s", "au professeur"]];
+
+function genPronoun() {
+  const isCod = R.rand() < 0.5;
+  const [inf, tu, je, pp, extra] = R.choice(isCod ? COD_VERBS : COI_VERBS);
+  const [person, g, n, aPerson] = R.choice(PERSONS);
+  const obj = isCod ? person : aPerson;
+  const ex = extra ? ` ${extra}` : "";
+  const mode = R.choice(["present", "negative", "pc", "proche"]);
+  const codPron = next => n === "p" ? "les" : (startsVowel(next) ? "l'" : (g === "f" ? "la" : "le"));
+  const coiPron = n === "p" ? "leur" : "lui";
+  let ans, prompt;
+  if (mode === "present") { ans = isCod ? codPron(je) : coiPron; prompt = `Tu ${tu}${ex} ${obj} ? — Oui, je ______ ${je}${ex}.`; }
+  else if (mode === "negative") {
+    ans = isCod ? codPron(je) : coiPron;
+    const negEx = /^ une? /.test(ex) ? " de " + ex.split(" ").slice(2).join(" ") : ex;
+    prompt = `Tu ${tu}${ex} ${obj} ? — Non, je ne ______ ${je} pas${negEx}.`;
+  } else if (mode === "pc") {
+    if (isCod) { ans = n === "p" ? "les" : "l'"; prompt = `Tu as ${pp} ${obj} ? — Oui, je ______ ai ${agree(pp, g, n)}.`; }
+    else { ans = coiPron; prompt = `Tu as ${pp}${ex} ${obj} ? — Oui, je ______ ai ${pp}${ex}.`; }
+  } else { ans = isCod ? codPron(inf) : coiPron; prompt = `Tu vas ${inf}${ex} ${obj} ? — Oui, je vais ______ ${inf}${ex}.`; }
+  return { prompt, answers: [ans], topic: "COD / COI pronouns", level: "A2" };
+}
+
+// ---------------------------------------------------------------------------
+// Adjectives, plurals, articles, possessives, prepositions, time, comparatives
+// ---------------------------------------------------------------------------
+const PEOPLE_ADJ = [["content", "contente", "contents", "contentes"], ["fatigué", "fatiguée", "fatigués", "fatiguées"],
+  ["heureux", "heureuse", "heureux", "heureuses"], ["gentil", "gentille", "gentils", "gentilles"],
+  ["sérieux", "sérieuse", "sérieux", "sérieuses"], ["sportif", "sportive", "sportifs", "sportives"],
+  ["grand", "grande", "grands", "grandes"], ["occupé", "occupée", "occupés", "occupées"],
+  ["prêt", "prête", "prêts", "prêtes"], ["malade", "malade", "malades", "malades"]];
+const THING_ADJ = [["ouvert", "ouverte", "ouverts", "ouvertes"], ["fermé", "fermée", "fermés", "fermées"],
+  ["vieux", "vieille", "vieux", "vieilles"], ["beau", "belle", "beaux", "belles"],
+  ["nouveau", "nouvelle", "nouveaux", "nouvelles"], ["blanc", "blanche", "blancs", "blanches"],
+  ["cher", "chère", "chers", "chères"], ["petit", "petite", "petits", "petites"]];
+const PEOPLE_N = [["Ma sœur", "f", "s"], ["Mon frère", "m", "s"], ["Mes amies", "f", "p"], ["Mes cousins", "m", "p"],
+  ["Ma mère", "f", "s"], ["Mon père", "m", "s"], ["Les étudiantes", "f", "p"], ["Les enfants", "m", "p"]];
+const THING_N = [["La maison", "f", "s"], ["Le magasin", "m", "s"], ["Les fenêtres", "f", "p"], ["Les livres", "m", "p"],
+  ["La voiture", "f", "s"], ["Les chaussures", "f", "p"], ["Le musée", "m", "s"], ["Les portes", "f", "p"]];
+
+function genAdjective() {
+  let noun, g, n, adj;
+  if (R.rand() < 0.5) { [noun, g, n] = R.choice(PEOPLE_N); adj = R.choice(PEOPLE_ADJ); }
+  else { [noun, g, n] = R.choice(THING_N); adj = R.choice(THING_ADJ); }
+  const idx = { "ms": 0, "fs": 1, "mp": 2, "fp": 3 }[g + n];
+  const regular = adj[1] === adj[0] + "e" || adj[1] === adj[0];
+  return { prompt: `${noun} ${n === "s" ? "est" : "sont"} très ______ (${adj[0]}).`, answers: [adj[idx]],
+    topic: "Adjective agreement", level: regular ? "A1" : "A2" };
+}
+
+const PLURALS = [["un", "livre", "livres", "A1"], ["une", "chaise", "chaises", "A1"], ["un", "ami", "amis", "A1"],
+  ["un", "prix", "prix", "A2"], ["un", "repas", "repas", "A2"], ["un", "nez", "nez", "A2"], ["un", "bras", "bras", "A2"],
+  ["un", "choix", "choix", "A2"], ["un", "pays", "pays", "A2"], ["une", "fois", "fois", "A2"], ["un", "gâteau", "gâteaux", "A2"],
+  ["un", "bateau", "bateaux", "A2"], ["un", "cadeau", "cadeaux", "A2"], ["un", "chapeau", "chapeaux", "A2"],
+  ["un", "manteau", "manteaux", "A2"], ["un", "oiseau", "oiseaux", "A2"], ["un", "journal", "journaux", "A2"],
+  ["un", "animal", "animaux", "A2"], ["un", "cheval", "chevaux", "A2"], ["un", "hôpital", "hôpitaux", "A2"],
+  ["un", "jeu", "jeux", "A2"], ["un", "cheveu", "cheveux", "A2"], ["un", "neveu", "neveux", "A2"], ["un", "bijou", "bijoux", "B1"],
+  ["un", "genou", "genoux", "B1"], ["un", "œil", "yeux", "A2"], ["un", "bureau", "bureaux", "A2"], ["un", "tableau", "tableaux", "A2"],
+  ["un", "drapeau", "drapeaux", "A2"], ["un", "lieu", "lieux", "A2"], ["un", "feu", "feux", "A2"], ["un", "fils", "fils", "A2"],
+  ["un", "mois", "mois", "A2"], ["une", "souris", "souris", "A2"], ["un", "travail", "travaux", "B1"],
+  ["un", "festival", "festivals", "B1"], ["un", "pneu", "pneus", "B1"], ["une", "voix", "voix", "A2"]];
+function genPlural() { const [a, sg, pl, lv] = R.choice(PLURALS); return { prompt: `Plural: ${a} ${sg} → des ______`, answers: [pl], topic: "Plurals", level: lv }; }
+
+const FOODS = [["pain", "m", "eat", ["beaucoup", "un peu"]], ["fromage", "m", "eat", ["un kilo", "un peu", "beaucoup"]],
+  ["viande", "f", "eat", ["un kilo", "beaucoup", "un peu"]], ["salade", "f", "eat", ["beaucoup", "un peu"]],
+  ["soupe", "f", "eat", ["beaucoup", "un peu"]], ["riz", "m", "eat", ["un kilo", "un paquet", "un peu"]],
+  ["confiture", "f", "eat", ["un pot", "un peu"]], ["légumes", "p", "eat", ["un kilo", "beaucoup"]],
+  ["fruits", "p", "eat", ["un kilo", "beaucoup"]], ["pâtes", "p", "eat", ["un paquet", "beaucoup"]],
+  ["eau", "f", "drink", ["une bouteille", "un verre", "beaucoup"]], ["lait", "m", "drink", ["une bouteille", "un verre", "un peu"]],
+  ["café", "m", "drink", ["une tasse", "beaucoup", "un peu"]], ["thé", "m", "drink", ["une tasse", "beaucoup"]],
+  ["jus d'orange", "m", "drink", ["une bouteille", "un verre"]], ["huile", "f", "eat", ["une bouteille", "un peu"]]];
+function genArticle() {
+  const [noun, g, kind, quants] = R.choice(FOODS);
+  const v = startsVowel(noun);
+  const verb = noun === "huile" ? "achète" : (kind === "eat" ? "mange" : "bois");
+  const mode = R.choice(["partitive", "negative", "quantity", "likes"]);
+  if (mode === "partitive") {
+    const ans = v && g !== "p" ? "de l'" : { m: "du", f: "de la", p: "des" }[g];
+    return { prompt: noun !== "huile" ? `Le matin, je ${verb} ______ ${noun}.` : `J'achète ______ ${noun}.`, answers: [ans],
+      topic: "Articles (du / de la / des)", level: "A1", alt: { "de": ["Wrong article", "Only use de alone after a negative or a quantity."] } };
+  }
+  if (mode === "negative") {
+    const t = R.choice([noun !== "huile" ? `Je ne ${verb} pas ______ ${noun}.` : `Je n'achète pas ______ ${noun}.`,
+      `Il n'y a pas ______ ${noun} dans la cuisine.`]);
+    return { prompt: t, answers: [v ? "d'" : "de"], topic: "Negation + de", level: "A2" };
+  }
+  if (mode === "quantity") {
+    const q = R.choice(quants);
+    const frame = (q === "un verre" || q === "une tasse") ? "Je bois" : "J'achète";
+    return { prompt: `${frame} ${q} ______ ${noun}.`, answers: [v ? "d'" : "de"], topic: "Quantity + de", level: "A2" };
+  }
+  const ans = v && g !== "p" ? "l'" : { m: "le", f: "la", p: "les" }[g];
+  const lv = R.choice(["J'aime beaucoup", "Je déteste", "Je préfère", "J'adore"]);
+  return { prompt: `${lv} ______ ${noun}.`, answers: [ans], topic: "Articles with likes (le / la / les)", level: "A2" };
+}
+
+const OBJECTS = [["sac", "m", "s"], ["livre", "m", "s"], ["stylo", "m", "s"], ["valise", "f", "s"], ["voiture", "f", "s"],
+  ["clé", "f", "s"], ["billets", "m", "p"], ["livres", "m", "p"], ["clés", "f", "p"], ["chaussures", "f", "p"]];
+const POSS = {};
+for (const [root, forms] of Object.entries({
+  "mien": ["le mien", "la mienne", "les miens", "les miennes"], "tien": ["le tien", "la tienne", "les tiens", "les tiennes"],
+  "sien": ["le sien", "la sienne", "les siens", "les siennes"], "nôtre": ["le nôtre", "la nôtre", "les nôtres", "les nôtres"],
+  "vôtre": ["le vôtre", "la vôtre", "les vôtres", "les vôtres"], "leur": ["le leur", "la leur", "les leurs", "les leurs"] }))
+  POSS[root] = { ms: forms[0], fs: forms[1], mp: forms[2], fp: forms[3] };
+const OWNERS = { "moi": "mien", "toi": "tien", "lui": "sien", "elle": "sien", "nous": "nôtre", "vous": "vôtre", "eux": "leur", "elles": "leur" };
+function genPossessive() {
+  const [obj, g, n] = R.choice(OBJECTS);
+  const dem = n === "p" ? "Ces" : (g === "f" ? "Cette" : "Ce");
+  const [be, cest] = n === "p" ? ["sont", "ce sont"] : ["est", "c'est"];
+  if (R.rand() < 0.35) {
+    const owner = R.choice(["toi", "vous"]);
+    const answers = [POSS["mien"][g + n]].concat(owner === "vous" ? [POSS["nôtre"][g + n]] : []);
+    return { prompt: `${dem} ${obj} ${be} à ${owner} ? — Oui, ${cest} ______ .`, answers, topic: "Possessive pronouns", level: "A2" };
+  }
+  const owner = R.choice(Object.keys(OWNERS));
+  return { prompt: `${dem} ${obj} ${be} à ${owner} : ${cest} ______ .`, answers: [POSS[OWNERS[owner]][g + n]],
+    topic: "Possessive pronouns", level: (owner === "moi" || owner === "toi") ? "A2" : "B1" };
+}
+
+const CITIES = ["Paris", "Caen", "Lyon", "Montréal", "Rome", "Londres", "Bruxelles"];
+const FEM_C = ["France", "Italie", "Espagne", "Belgique", "Suisse", "Allemagne", "Angleterre", "Chine", "Irlande"];
+const MASC_C = ["Canada", "Japon", "Portugal", "Mexique", "Maroc", "Brésil"];
+const PL_C = ["États-Unis", "Pays-Bas"];
+const CHEZ = [["médecin", "chez le"], ["dentiste", "chez le"], ["coiffeur", "chez le"], ["coiffeuse", "chez la"],
+  ["boulanger", "chez le"], ["mes parents", "chez"], ["Marie", "chez"]];
+const PLACES = [["boulangerie", "à la"], ["marché", "au"], ["pharmacie", "à la"], ["hôpital", "à l'"], ["cinéma", "au"],
+  ["gare", "à la"], ["université", "à l'"], ["musée", "au"]];
+function genPreposition() {
+  const kind = R.choice(["city", "fem", "masc", "plural", "chez", "place"]);
+  let frame = R.choice(["J'habite ______ {}.", "L'été prochain, je vais ______ {}.", "Elle travaille ______ {}."]);
+  let place, ans, lvl;
+  if (kind === "city") { place = R.choice(CITIES); ans = "à"; lvl = "A1"; }
+  else if (kind === "fem") { place = R.choice(FEM_C); ans = "en"; lvl = "A1"; }
+  else if (kind === "masc") { place = R.choice(MASC_C); ans = "au"; lvl = "A1"; }
+  else if (kind === "plural") { place = R.choice(PL_C); ans = "aux"; lvl = "A2"; }
+  else if (kind === "chez") { [place, ans] = R.choice(CHEZ); lvl = "A2"; frame = R.choice(["Cet après-midi, je vais ______ {}.", "Demain, je dois aller ______ {}."]); }
+  else { [place, ans] = R.choice(PLACES); lvl = "A1"; frame = R.choice(["Je vais ______ {}.", "Ce matin, il est allé ______ {}."]); }
+  return { prompt: frame.replace("{}", place), answers: [ans], topic: "Prepositions (chez / à / en / au)", level: lvl };
+}
+
+const DEPUIS = [["J'habite à Caen", ["deux ans", "trois mois", "six mois"], "I still live there"],
+  ["J'apprends le français", ["un an", "deux ans", "huit mois"], "I'm still learning"],
+  ["Elle travaille dans cette entreprise", ["cinq ans", "trois mois"], "she still works there"],
+  ["Nous attendons le bus", ["dix minutes", "vingt minutes"], "we're still waiting"],
+  ["Il est malade", ["trois jours", "une semaine"], "he's still sick"],
+  ["Nous sommes en France", ["deux semaines", "un mois"], "we're still here"],
+  ["Je connais Marie", ["dix ans", "longtemps"], "I still know her"], ["Il pleut", ["ce matin", "deux heures"], "it's still raining"]];
+const PENDANT = [["J'ai habité à Lyon", ["deux ans", "six mois"]], ["Il a travaillé dans un café", ["trois ans", "un an"]],
+  ["Nous avons attendu le bus", ["dix minutes", "vingt minutes"]], ["Elle a étudié l'anglais", ["quatre ans", "deux ans"]],
+  ["J'ai été malade", ["trois jours", "une semaine"]], ["Nous avons voyagé en Italie", ["deux semaines", "un mois"]],
+  ["Il a plu", ["toute la nuit", "deux heures"]], ["J'ai dormi", ["huit heures", "une heure"]]];
+function genDepuis() {
+  if (R.rand() < 0.5) { const [s, d, h] = R.choice(DEPUIS); return { prompt: `${s} ______ ${R.choice(d)}.  (${h})`, answers: ["depuis"], topic: "Depuis vs pendant", level: "A2" }; }
+  const [s, d] = R.choice(PENDANT);
+  return { prompt: `${s} ______ ${R.choice(d)}.  (it's finished)`, answers: ["pendant"], topic: "Depuis vs pendant", level: "A2" };
+}
+
+const COMP_PAIRS = [["Paul", "Marc", "grand", ["taller", "less tall", "as tall as"]],
+  ["Marie", "sa sœur", "sportive", ["sportier", "less sporty", "as sporty as"]],
+  ["Ce livre", "l'autre", "intéressant", ["more interesting", "less interesting", "as interesting as"]],
+  ["Cette robe", "la verte", "chère", ["more expensive", "less expensive", "as expensive as"]],
+  ["Le train", "le bus", "rapide", ["faster", "less fast", "as fast as"]],
+  ["Mon appartement", "le tien", "grand", ["bigger", "smaller / less big", "as big as"]],
+  ["Ma sœur", "mon frère", "patiente", ["more patient", "less patient", "as patient as"]],
+  ["Les pommes", "les fraises", "chères", ["more expensive", "cheaper / less expensive", "as expensive as"]],
+  ["Cet exercice", "le premier", "difficile", ["more difficult", "easier / less difficult", "as difficult as"]],
+  ["Caen", "Paris", "calme", ["calmer", "less calm", "as calm as"]]];
+const MEILLEUR = [["Ce gâteau", "meilleur", "le meilleur"], ["Cette pizza", "meilleure", "la meilleure"],
+  ["Ces croissants", "meilleurs", "les meilleurs"], ["Ces tartes", "meilleures", "les meilleures"]];
+function genComparative() {
+  const r = R.rand();
+  if (r < 0.6) {
+    const [a, b, adj, en] = R.choice(COMP_PAIRS);
+    const i = Math.floor(R.rand() * 3);
+    const be = a.startsWith("Les ") ? "sont" : "est";
+    return { prompt: `${a} ${be} ______ ${adj} que ${b}.  (${en[i]})`, answers: [["plus", "moins", "aussi"][i]], topic: "Comparatives", level: "A2" };
+  }
+  const [noun, comp, sup] = R.choice(MEILLEUR);
+  const be = noun.startsWith("Ces") ? "sont" : "est";
+  if (r < 0.8) return { prompt: `${noun} ${be} ______ que les autres.  (better)`, answers: [comp], topic: "Comparatives", level: "B1" };
+  return { prompt: `${noun} ${be} ______ de la ville.  (the best)`, answers: [sup], topic: "Comparatives", level: "B1" };
+}
+
+const STATIC_GRAMMAR = [
+  ["G46", "C'est la femme ______ habite à côté de chez moi.", ["qui"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G47", "C'est le film ______ j'ai vu hier.", ["que"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G48", "C'est la ville ______ je suis née.", ["où"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G62", "Le livre ______ je lis est très intéressant.", ["que"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G63", "Le restaurant ______ nous dînons ce soir est cher.", ["où"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G64", "J'ai un ami ______ parle japonais.", ["qui"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G65", "La robe ______ tu portes est très belle.", ["que"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G66", "Le jour ______ je suis arrivée en France, il pleuvait.", ["où"], "Relative pronouns (qui / que / où / dont)", "B1"],
+  ["G67", "C'est un film ______ fait peur.", ["qui"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G68", "La personne ______ tu attends est en retard.", ["que"], "Relative pronouns (qui / que / où / dont)", "A2"],
+  ["G45", "Si tu ______ (venir) samedi, on ira au cinéma.", ["viens"], "Si clauses", "B1"],
+  ["G69", "S'il ______ (pleuvoir) demain, je resterai à la maison.", ["pleut"], "Si clauses", "B1"],
+  ["G70", "Si nous ______ (avoir) plus d'argent, nous voyagerions.", ["avions"], "Si clauses", "B1"],
+  ["G71", "Si tu ______ (être) libre ce soir, appelle-moi !", ["es"], "Si clauses", "B1"],
+  ["G72", "Si j'______ (avoir) le temps, j'apprendrais l'italien.", ["avais"], "Si clauses", "B1"],
+  ["G20", "Ce matin, je me ______ (se lever) à 7 heures.  (passé composé)", ["suis levé", "suis levée"], "Passé composé (être)", "A2"],
+  ["G73", "Hier soir, elle s'______ (se coucher) tard.  (passé composé)", ["est couchée"], "Passé composé (être)", "A2"],
+  ["G74", "Demain, je ______ (aller) partir tôt.  (futur proche)", ["vais"], "Futur proche", "A1"],
+  ["G75", "Ce soir, nous ______ (aller) regarder un film.  (futur proche)", ["allons"], "Futur proche", "A1"],
+];
+const staticQ = (it, kind = "G") => ({ id: it[0], prompt: it[1], answers: it[2].slice(), topic: it[3], level: it[4], kind });
+
+// ---------------------------------------------------------------------------
+// B1 generators
+// ---------------------------------------------------------------------------
+const SUBJ_IRREGULAR = {
+  "être": ["sois", "sois", "soit", "soyons", "soyez", "soient"], "avoir": ["aie", "aies", "ait", "ayons", "ayez", "aient"],
+  "aller": ["aille", "ailles", "aille", "allions", "alliez", "aillent"], "faire": ["fasse", "fasses", "fasse", "fassions", "fassiez", "fassent"],
+  "pouvoir": ["puisse", "puisses", "puisse", "puissions", "puissiez", "puissent"],
+  "vouloir": ["veuille", "veuilles", "veuille", "voulions", "vouliez", "veuillent"],
+  "savoir": ["sache", "saches", "sache", "sachions", "sachiez", "sachent"] };
+const SUBJ_END = ["e", "es", "e", "", "", "ent"];
+function subjunctive(v, p) {
+  if (SUBJ_IRREGULAR[v]) return SUBJ_IRREGULAR[v][p];
+  if (p === 3 || p === 4) return imparfait(v, p);
+  return present(v, 5).slice(0, -3) + SUBJ_END[p];
+}
+function plusQueParfait(v, p, g = "m", n = "s") {
+  return ETRE_VERBS.has(v) ? `${imparfait("être", p)} ${agree(participle(v), g, n)}` : `${imparfait("avoir", p)} ${participle(v)}`;
+}
+const B1_SUBJECTS = [["tu", 1, "mf", "s"], ["il", 2, "m", "s"], ["elle", 2, "f", "s"], ["nous", 3, "mf", "p"],
+  ["vous", 4, "mf", "sp"], ["ils", 5, "m", "p"], ["elles", 5, "f", "p"]];
+const queSubj = s => startsVowel(s) ? `qu'${s}` : `que ${s}`;
+const gapAfter = (subj, ans) => (subj === "je" && startsVowel(ans)) ? "j'______" : `${subj} ______`;
+const subjVerb = (subj, f) => (subj === "je" && startsVowel(f)) ? `j'${f}` : `${subj} ${f}`;
+function siLead(subj, f) {
+  if (subj === "il" || subj === "ils") return `S'${subj} ${f}`;
+  if (subj === "je" && startsVowel(f)) return `Si j'${f}`;
+  return `Si ${subj} ${f}`;
+}
+
+const SI_CONDITIONS = [["avoir", "le temps"], ["être", "libre"], ["avoir", "assez d'argent"], ["être", "en forme"]];
+const SI_WEATHER = [["faire", "beau", { fut: "fera", cond: "ferait", pres: "fait", imp: "faisait" }],
+  ["pleuvoir", "", { fut: "pleuvra", cond: "pleuvrait", pres: "pleut", imp: "pleuvait" }]];
+const SI_ACTIONS = Object.keys(VERBS).filter(v => VERBS[v][1].includes("conditional") && VERBS[v][1].includes("futur simple")
+  && !["être", "vouloir", "pouvoir"].includes(v));
+const SI_MSG = {
+  "si-fut": "Never the future right after si. si + present → future.",
+  "si-cond": "Never the conditional right after si. si + imparfait → conditional.",
+  "si-1": "The other half is in the future, so this is si + present.",
+  "si-2": "The other half is in the conditional, so this is si + imparfait.",
+  "main-1": "si + present → the other half goes in the future (or a command).",
+  "main-2": "si + imparfait → the other half goes in the conditional (-rais, -rait, -raient…).",
+};
+function genSiClause() {
+  const kind = R.choice([1, 2]);
+  const [subj, p] = R.choice(B1_SUBJECTS.concat([["je", 0, "mf", "s"]]));
+  const act = R.choice(SI_ACTIONS);
+  const comp = VERBS[act][0];
+  const mainForm = form(act, kind === 1 ? "futur simple" : "conditional", p);
+  const side = R.choice(["si", "main"]);
+  const when = (kind === 1 && R.rand() < 0.5) ? " demain" : "";
+  let siVerb, siComp, siForm, siSubj, wrong;
+  if (R.rand() < 0.25) {
+    let w; [siVerb, siComp, w] = R.choice(SI_WEATHER);
+    siForm = kind === 1 ? w.pres : w.imp; siSubj = "il"; wrong = w;
+  } else {
+    [siVerb, siComp] = R.choice(SI_CONDITIONS);
+    siForm = kind === 1 ? present(siVerb, p) : imparfait(siVerb, p); siSubj = subj;
+    wrong = { fut: futur(siVerb, p), cond: conditional(siVerb, p), pres: present(siVerb, p), imp: imparfait(siVerb, p) };
+  }
+  const siTail = siComp ? ` ${siComp}` : "";
+  const alt = {};
+  let prompt, answers;
+  if (side === "si") {
+    let first;
+    if (siSubj === "il" || siSubj === "ils") first = `S'${siSubj} ______ (${siVerb})${siTail}${when}`;
+    else if (siSubj === "je" && startsVowel(siForm)) first = `Si j'______ (${siVerb})${siTail}${when}`;
+    else first = `Si ${siSubj} ______ (${siVerb})${siTail}${when}`;
+    prompt = `${first}, ${subjVerb(subj, mainForm)} ${comp}.`;
+    answers = [siForm];
+    alt[wrong.fut] = ["Wrong tense after si", SI_MSG["si-fut"]];
+    alt[wrong.cond] = ["Wrong tense after si", SI_MSG["si-cond"]];
+    alt[kind === 1 ? wrong.imp : wrong.pres] = ["Wrong si pattern", SI_MSG[`si-${kind}`]];
+  } else {
+    prompt = `${siLead(siSubj, siForm)}${siTail}${when}, ${gapAfter(subj, mainForm)} (${act}) ${comp}.`;
+    answers = [mainForm];
+    alt[form(act, kind === 1 ? "conditional" : "futur simple", p)] = ["Wrong si pattern", SI_MSG[`main-${kind}`]];
+    alt[imparfait(act, p)] = [kind === 2 ? "Copied the imparfait" : "Wrong si pattern", SI_MSG[`main-${kind}`]];
+    alt[present(act, p)] = ["Wrong si pattern", SI_MSG[`main-${kind}`]];
+  }
+  answers.forEach(a => delete alt[a]);
+  return { prompt, answers, topic: "Si clauses", level: "B1", alt };
+}
+
+const AGREE_VERBS = [["perdre", "perdu"], ["trouver", "trouvé"], ["acheter", "acheté"], ["prendre", "pris"], ["mettre", "mis"],
+  ["écrire", "écrit"], ["lire", "lu"], ["voir", "vu"], ["oublier", "oublié"], ["ouvrir", "ouvert"], ["faire", "fait"]];
+const AGREE_OBJECTS = {
+  "perdre": [["les clés", "f", "p"], ["la carte", "f", "s"], ["les billets", "m", "p"]],
+  "trouver": [["les clés", "f", "p"], ["la valise", "f", "s"], ["le stylo", "m", "s"]],
+  "acheter": [["la robe", "f", "s"], ["les chaussures", "f", "p"], ["les livres", "m", "p"]],
+  "prendre": [["les photos", "f", "p"], ["la voiture", "f", "s"], ["le bus", "m", "s"]],
+  "mettre": [["la veste", "f", "s"], ["les lunettes", "f", "p"], ["le manteau", "m", "s"]],
+  "écrire": [["la lettre", "f", "s"], ["les cartes postales", "f", "p"], ["les e-mails", "m", "p"]],
+  "lire": [["la lettre", "f", "s"], ["les instructions", "f", "p"], ["le journal", "m", "s"]],
+  "voir": [["les filles", "f", "p"], ["la voisine", "f", "s"], ["les enfants", "m", "p"]],
+  "oublier": [["la date", "f", "s"], ["les clés", "f", "p"], ["le parapluie", "m", "s"]],
+  "ouvrir": [["la fenêtre", "f", "s"], ["les portes", "f", "p"]],
+  "faire": [["la vaisselle", "f", "s"], ["les courses", "f", "p"]] };
+const ETRE_AGREE = [["partir", "parti", "hier"], ["arriver", "arrivé", "en retard"], ["venir", "venu", "à la fête"],
+  ["sortir", "sorti", "samedi soir"], ["rentrer", "rentré", "tard"], ["tomber", "tombé", "dans la rue"],
+  ["aller", "allé", "à Paris"], ["rester", "resté", "à la maison"]];
+const ETRE_SUBJ = [["Ma sœur", "f", "s"], ["Mes parents", "m", "p"], ["Mes amies", "f", "p"], ["Mon frère", "m", "s"],
+  ["Marie et Julie", "f", "p"], ["Paul et Marie", "m", "p"], ["Les filles", "f", "p"]];
+const REFLEXIVE = [["se lever", "levé", "tôt"], ["se coucher", "couché", "tard"], ["se réveiller", "réveillé", "à 6 heures"],
+  ["se promener", "promené", "dans le parc"], ["s'habiller", "habillé", "rapidement"]];
+function genAgreement() {
+  const mode = R.choice(["pronoun", "relative", "after", "etre", "reflexive"]);
+  if (["pronoun", "relative", "after"].includes(mode)) {
+    const [inf, pp] = R.choice(AGREE_VERBS);
+    const [obj, g, n] = R.choice(AGREE_OBJECTS[inf]);
+    const agreed = agree(pp, g, n);
+    if (mode === "pronoun") {
+      const pron = n === "p" ? "les" : "l'";
+      const why = `The COD (${pron} = ${obj}) comes BEFORE avoir, so the participle agrees with it.`;
+      return { prompt: `${cap(obj)} ? ${n === "p" ? "Je les ai" : "Je l'ai"} ______ (${inf}) hier.`, answers: [agreed],
+        topic: "Past participle agreement", level: "B1", alt: pp !== agreed ? { [pp]: ["Participle agreement (avoir + COD before)", why] } : {} };
+    }
+    if (mode === "relative") {
+      const why = `que = ${obj}, a COD placed BEFORE avoir, so the participle agrees with it.`;
+      return { prompt: `${cap(obj)} que j'ai ______ (${inf}) ${n === "p" ? "sont" : "est"} ${R.choice(["sur la table", "dans mon sac", "ici"])}.`,
+        answers: [agreed], topic: "Past participle agreement", level: "B1",
+        alt: pp !== agreed ? { [pp]: ["Participle agreement (avoir + COD before)", why] } : {} };
+    }
+    return { prompt: `Hier, j'ai ______ (${inf}) ${obj}.`, answers: [pp], topic: "Past participle agreement", level: "A2",
+      alt: pp !== agreed ? { [agreed]: ["Agreement not needed", "The COD comes AFTER the verb, so no agreement with avoir."] } : {} };
+  }
+  const [subj, g, n] = R.choice(ETRE_SUBJ);
+  if (mode === "etre") {
+    const [inf, pp, comp] = R.choice(ETRE_AGREE);
+    const ans = agree(pp, g, n), alt = {};
+    eachGN("mf", "sp", (g2, n2) => { const f = agree(pp, g2, n2); if (f !== ans) alt[f] = ["Participle agreement (être)", `With être, the participle agrees with the subject: ${subj} → ${ans}.`]; });
+    return { prompt: `${subj} ${n === "s" ? "est" : "sont"} ______ (${inf}) ${comp}.`, answers: [ans], topic: "Past participle agreement", level: "A2", alt };
+  }
+  const [inf, pp, comp] = R.choice(REFLEXIVE);
+  const ans = agree(pp, g, n), alt = {};
+  eachGN("mf", "sp", (g2, n2) => { const f = agree(pp, g2, n2); if (f !== ans) alt[f] = ["Participle agreement (reflexive)", `Reflexive verbs use être, so the participle agrees: ${subj} → ${ans}.`]; });
+  return { prompt: `${subj} ${n === "s" ? "s'est" : "se sont"} ______ (${inf}) ${comp}.`, answers: [ans], topic: "Past participle agreement", level: "B1", alt };
+}
+
+const Y_ITEMS = [["vas", "vais", "", "à Paris demain", ""], ["vas", "vais", "", "au marché", ""], ["vas", "vais", "", "chez le médecin", ""],
+  ["habites", "habite", "", "en France", " depuis un an"], ["restes", "reste", "", "à la maison ce soir", ""],
+  ["penses", "pense", "", "à ton examen", " souvent"], ["réponds", "réponds", "", "à cette lettre", " demain"],
+  ["travailles", "travaille", "", "dans ce bureau", ""], ["es allée", "suis allée", "", "à la plage hier", ""],
+  ["joues", "joue", "", "au tennis", " le samedi"]];
+const EN_ITEMS = [["veux", "veux", "", "du café", " bien"], ["manges", "mange", "", "de la viande", " souvent"],
+  ["as", "ai", "", "des frères", " deux"], ["achètes", "achète", "", "des pommes", " un kilo"],
+  ["parles", "parle", "", "de ton travail", " souvent"], ["reviens", "reviens", "", "de Lyon", " ce soir"],
+  ["as", "ai", " besoin", "besoin de ton passeport", ""], ["bois", "bois", "", "de l'eau", " beaucoup"],
+  ["fais", "fais", "", "du sport", " le week-end"], ["as", "ai", " peur", "peur des chiens", ""]];
+const Y_WHY = "y replaces a place (à Paris, en France, chez…) or à + a thing (penser à, répondre à).";
+const EN_WHY = "en replaces de + a thing: du / de la / des, a quantity (deux, un kilo), or a verb with de (parler de, avoir besoin de).";
+function genYEn() {
+  if (R.rand() < 0.2) return genPronoun();
+  const isY = R.rand() < 0.5;
+  const [tu, je, rest, obj, tail] = R.choice(isY ? Y_ITEMS : EN_ITEMS);
+  const q = `Tu ${tu} ${obj} ?`;
+  let prompt;
+  if (R.rand() < 0.65) prompt = `${q} — Oui, j'______ ${je}${rest}${tail}.`;
+  else if (je.startsWith("suis ")) prompt = `${q} — Non, je n'______ suis pas ${je.split(" ")[1]}.`;
+  else prompt = `${q} — Non, je n'______ ${je} pas${rest}.`;
+  const why = isY ? Y_WHY : EN_WHY;
+  const alt = { [isY ? "en" : "y"]: ["y / en mix-up", why] };
+  for (const w of ["le", "la", "les", "l'", "lui", "leur"]) alt[w] = ["Wrong pronoun (y / en)", why];
+  return { prompt, answers: [isY ? "y" : "en"], topic: "Pronouns y / en", level: "B1", alt };
+}
+
+const REL_ITEMS = [["dont", "je t'ai parlé", ["le livre", "le film", "la personne", "le restaurant"]],
+  ["dont", "j'ai besoin", ["le livre", "la clé", "le document", "l'information"]], ["dont", "je me souviens", ["la chanson", "le film", "le jour"]],
+  ["dont", "tu rêves", ["la maison", "la voiture", "le voyage"]], ["dont", "on parle beaucoup", ["le film", "le livre", "le restaurant"]],
+  ["dont", "je suis fière", ["le travail", "le projet"]], ["que", "je lis", ["le livre", "le journal"]],
+  ["que", "tu portes", ["la robe", "le manteau", "la veste"]], ["que", "je cherche", ["le livre", "la clé", "le restaurant", "la rue"]],
+  ["que", "nous préférons", ["le restaurant", "la chanson", "le film"]], ["qui", "habite à côté", ["la personne", "l'ami", "la femme"]],
+  ["qui", "parle japonais", ["l'ami", "la femme", "l'étudiant"]], ["qui", "ferme à 19 heures", ["le magasin", "le restaurant", "la pharmacie"]],
+  ["qui", "passe à la télé ce soir", ["le film", "l'émission"]], ["où", "j'habite", ["la ville", "la maison", "le quartier"]],
+  ["où", "nous dînons ce soir", ["le restaurant"]], ["où", "je suis arrivée en France", ["le jour", "l'année"]]];
+const REL_WHY = {
+  "qui": "qui = the subject of the next verb (no other subject follows): la personne qui habite…",
+  "que": "que = the object of the next verb (a subject follows: je, tu, nous…): le livre que je lis.",
+  "où": "où = a place or a time: la ville où j'habite, le jour où…",
+  "dont": "dont replaces de + noun, for verbs with de: parler de, avoir besoin de, se souvenir de, rêver de, être fier de." };
+function genRelative() {
+  const [rel, clause, nouns] = R.choice(REL_ITEMS);
+  const noun = R.choice(nouns);
+  const frame = R.choice(["C'est", "Voici"]);
+  const alt = {};
+  for (const r of Object.keys(REL_WHY)) if (r !== rel) alt[r] = [`Wrong relative pronoun (${r} instead of ${rel})`, REL_WHY[rel]];
+  return { prompt: `${frame} ${noun} ______ ${clause}.`, answers: [rel], topic: "Relative pronouns (qui / que / où / dont)",
+    level: rel === "dont" ? "B1" : "A2", alt };
+}
+
+const PQP_CUES = ["Quand je suis rentrée hier soir, ", "Quand nous sommes arrivés, ", "Ce matin-là, avant mon réveil, ", "Quand je l'ai appelé, "];
+const PQP_VERBS = Object.keys(VERBS).filter(v => VERBS[v][1].includes("passé composé") && v !== "avoir");
+function genPqp() {
+  const verb = R.choice(PQP_VERBS), comp = VERBS[verb][0];
+  let [subj, p, genders, numbers] = R.choice(SUBJECTS);
+  if (subj === "je") [subj, p, genders, numbers] = ["elle", 2, "f", "s"];
+  const answers = [];
+  eachGN(genders, numbers, (g, n) => { const f = plusQueParfait(verb, p, g, n); if (!answers.includes(f)) answers.push(f); });
+  const why = "An action that happened BEFORE another past action → plus-que-parfait: avait / était + participle.";
+  const alt = {};
+  eachGN(genders, numbers, (g, n) => { alt[passeCompose(verb, p, g, n)] = ["Wrong tense (passé composé instead of plus-que-parfait)", why]; });
+  alt[imparfait(verb, p)] = ["Wrong tense (imparfait instead of plus-que-parfait)", why];
+  alt[present(verb, p)] = ["Wrong tense (present instead of plus-que-parfait)", why];
+  answers.forEach(a => delete alt[a]);
+  return { prompt: `${R.choice(PQP_CUES)}${subj} ______ (${verb}) ${comp}.  (action before the other one)`, answers,
+    topic: "Plus-que-parfait", level: "B1", alt };
+}
+
+const SUBJ_TRIGGERS = ["Il faut", "Je veux", "Il est important", "Je voudrais", "Ma mère veut", "Je ne pense pas"];
+const INDIC_TRIGGERS = ["Je pense", "Je sais", "Je suis sûre", "Il est certain"];
+const SUBJ_VERBS = { "être": "à l'heure", "avoir": "de la patience", "aller": "chez le médecin", "faire": "les courses",
+  "venir": "à la fête", "prendre": "le bus", "pouvoir": "venir ce soir", "savoir": "la réponse", "finir": "le travail avant 18 heures",
+  "partir": "tôt", "dire": "la vérité", "écrire": "à ta grand-mère", "lire": "ce livre", "mettre": "un manteau", "boire": "de l'eau",
+  "parler": "au professeur", "préparer": "le dîner", "choisir": "un dessert", "voir": "le médecin", "attendre": "le bus" };
+function genSubjunctive() {
+  const verb = R.choice(Object.keys(SUBJ_VERBS)), comp = SUBJ_VERBS[verb];
+  const [subj, p] = R.choice(B1_SUBJECTS);
+  let trig, ans, alt;
+  if (R.rand() < 0.75) {
+    trig = R.choice(SUBJ_TRIGGERS); ans = subjunctive(verb, p);
+    const why = `“${trig} que” is a subjunctive trigger (necessity, wish, importance, doubt).`;
+    alt = { [present(verb, p)]: ["Indicative instead of subjunctive", why], [futur(verb, p)]: ["Future instead of subjunctive", why] };
+  } else {
+    trig = R.choice(INDIC_TRIGGERS); ans = present(verb, p);
+    alt = { [subjunctive(verb, p)]: ["Subjunctive not needed", `“${trig} que” expresses certainty or opinion → normal indicative, not the subjunctive.`] };
+  }
+  setDefault(alt, verb, ["Not conjugated", "Conjugate the verb for the subject."]);
+  delete alt[ans];
+  return { prompt: `${trig} ${queSubj(subj)} ______ (${verb}) ${comp}.`, answers: [ans], topic: "Subjunctive", level: "B1", alt };
+}
+
+const JUST_DONE = ["arriver", "partir", "manger", "rentrer", "terminer le travail", "acheter une voiture", "appeler le médecin",
+  "finir le cours", "recevoir une bonne nouvelle", "trouver un appartement"];
+const ILYA = [["Je suis arrivée en France", ["deux semaines", "un mois"]], ["J'ai commencé le français", ["un an", "huit mois"]],
+  ["Il a téléphoné", ["dix minutes", "une heure"]], ["Nous avons déménagé", ["trois ans", "six mois"]], ["Elle est partie", ["cinq minutes", "une heure"]]];
+function genTimeExpr() {
+  const r = R.rand();
+  if (r < 0.4) {
+    const action = R.choice(JUST_DONE);
+    const [subj, p] = R.choice(SUBJECTS.slice(0, 8));
+    const ven = present("venir", p), de = startsVowel(action) ? "d'" : "de", ans = `${ven} ${de}`;
+    const alt = {};
+    for (let q = 0; q < 6; q++) for (const d of ["de", "d'"]) if (present("venir", q) !== ven)
+      alt[`${present("venir", q)} ${d}`] = ["Wrong person (venir)", `The subject is “${subj}”: ${ans}…`];
+    alt[ven] = ["Missing word", `venir de + infinitive: ${ven} ${de}…`];
+    alt[`${ven} ${de === "d'" ? "de" : "d'"}`] = ["Elision (de / d')", "Before a vowel, de becomes d'."];
+    alt[present("aller", p)] = ["Futur proche instead of passé récent", "aller + infinitive = going to do; venir de + infinitive = has just done."];
+    return { prompt: cap(`${gapAfter(subj, ven)} ${action}.  (has just done it: passé récent)`), answers: [ans],
+      topic: "Venir de / il y a / depuis", level: "A2", alt };
+  }
+  if (r < 0.65) {
+    const [s, d] = R.choice(ILYA);
+    const why = "il y a + time = ago (with a finished action in the passé composé).";
+    return { prompt: `${s} ______ ${R.choice(d)}.  (… ago)`, answers: ["il y a"], topic: "Venir de / il y a / depuis", level: "A2",
+      alt: { "depuis": ["depuis instead of il y a", why], "pendant": ["pendant instead of il y a", why] } };
+  }
+  const q = genDepuis(); q.topic = "Venir de / il y a / depuis"; return q;
+}
+
+const SUPERL = [["C'est la ville", "belle", "de France", "f", "s"], ["C'est le restaurant", "cher", "du quartier", "m", "s"],
+  ["Ce sont les étudiants", "sérieux", "de la classe", "m", "p"], ["C'est la personne", "gentille", "que je connais", "f", "s"],
+  ["Ce sont les rues", "calmes", "de la ville", "f", "p"], ["C'est le musée", "intéressant", "de Paris", "m", "s"]];
+function genSuperlative() {
+  if (R.rand() < 0.4) return genComparative();
+  const [start, adj, end, g, n] = R.choice(SUPERL);
+  const art = n === "p" ? "les" : (g === "f" ? "la" : "le");
+  const [word, en] = R.choice([["plus", "the most"], ["moins", "the least"]]);
+  const ans = `${art} ${word}`;
+  const alt = { [word]: ["Missing article", `The superlative needs le / la / les: ${ans}.`] };
+  for (const a of ["le", "la", "les"]) if (a !== art) alt[`${a} ${word}`] = ["Superlative agreement", `le / la / les agrees with the noun: ${ans}.`];
+  return { prompt: `${start} ______ ${adj} ${end}.  (${en})`, answers: [ans], topic: "Comparatives", level: "B1", alt };
+}
+function genPossessiveB1() { let q; for (let i = 0; i < 50; i++) { q = genPossessive(); if (q.level === "B1") return q; } return q; }
+
+const CORE_TOPICS = [
+  ["Verb tenses (all tenses mixed)", () => genVerb(), 30], ["COD / COI pronouns", genPronoun, 14],
+  ["Adjective agreement", genAdjective, 8], ["Plurals", genPlural, 6], ["Articles, negation & quantity", genArticle, 12],
+  ["Possessive pronouns", genPossessive, 6], ["Prepositions (chez / à / en / au)", genPreposition, 7],
+  ["Depuis vs pendant", genDepuis, 4], ["Comparatives", genComparative, 4],
+  ["Relative pronouns, si clauses & more (fixed set)", null, 9]];
+const TENSE_TOPICS = [["Present tense", "present"], ["Passé composé", "passé composé"], ["Imparfait", "imparfait"],
+  ["Futur simple", "futur simple"], ["Conditional", "conditional"]];
+const B1_TOPICS = [
+  ["Si clauses (si + present / si + imparfait)", genSiClause, 16], ["Past participle agreement", genAgreement, 14],
+  ["Pronouns y / en", genYEn, 13], ["Relative pronouns (qui / que / où / dont)", genRelative, 10],
+  ["Plus-que-parfait", genPqp, 9], ["Subjunctive (basic triggers)", genSubjunctive, 13],
+  ["Venir de / il y a / depuis / pendant", genTimeExpr, 8], ["Possessive pronouns (all owners)", genPossessiveB1, 6],
+  ["Comparatives & superlatives", genSuperlative, 5], ["Conditional", () => genVerb("conditional"), 6]];
+
+const VOCAB = [["V01", "Il n'entend rien : il est ______ .", ["sourd"], "deaf (masc.)", "Health & body", "A2"], ["V02", "Il fait sombre. Tu peux ______ la lumière ?", ["allumer"], "to turn on (a light)", "Home & daily life", "A2"], ["V03", "Ma voiture est ______ : je dois la laver.", ["sale"], "dirty", "Describing things", "A2"], ["V04", "Pardon, pouvez-vous m'______ le chemin de la gare ?", ["indiquer", "montrer"], "to show (the way)", "Directions & travel", "A2"], ["V05", "Le 1er mai, on ne travaille pas : c'est un jour ______ .", ["férié"], null, "Time & calendar", "A2"], ["V06", "Je ne suis pas d'______ avec toi.", ["accord"], null, "Opinions", "A2"], ["V07", "Il n'y a pas de soleil, le ciel est ______ .", ["nuageux", "gris", "couvert"], "cloudy", "Weather", "A2"], ["V08", "J'ai mal à la ______ : j'ai du mal à avaler.", ["gorge"], "throat", "Health & body", "A2"], ["V09", "Tout le monde est parti. Il est resté tout ______ .", ["seul"], "alone (masc.)", "Describing things", "A2"], ["V10", "Il est ______ (13) heures.", ["treize"], "thirteen", "Numbers", "A1"], ["V11", "L'avion va ______ à 18 heures.  (opposite of décoller)", ["atterrir"], "to land (a plane)", "Directions & travel", "B1"], ["V12", "Jean va s'______ de l'organisation de la fête.  (= se charger de)", ["occuper"], null, "Everyday verbs", "B1"], ["V13", "Il a tout mangé, il n'a pas laissé une seule ______ de pain.", ["miette"], "a crumb", "Food & shopping", "B1"], ["V14", "Il est très content : il a ______ son but.  (= reached)", ["atteint"], null, "Everyday verbs", "B1"], ["V15", "Il fait trop chaud au soleil, je vais m'asseoir à l'______ .", ["ombre"], "shade", "Weather", "A2"], ["V16", "Quand il fait froid, je porte des ______ sur les mains.", ["gants"], "gloves", "Clothes", "A2"], ["V17", "Dépêche-toi, sinon nous allons ______ le train !", ["rater", "manquer"], "to miss (a train)", "Directions & travel", "B1"], ["V18", "Je pense que ce qu'elle dit est vrai : elle a ______ .", ["raison"], null, "Opinions", "A2"], ["V19", "Je bois mon café ______ sucre.", ["sans"], "without", "Small words", "A1"], ["V20", "Le magasin est ______ le dimanche.", ["fermé"], "closed (masc.)", "Describing things", "A1"], ["V21", "Je vais me coucher, je suis très ______ .", ["fatigué", "fatiguée"], "tired", "Feelings & states", "A1"], ["V22", "Le 13 septembre, c'est mon ______ : j'aurai 30 ans.", ["anniversaire"], "birthday", "Time & calendar", "A1"], ["V23", "Il ne m'a pas dit la vérité : il m'a ______ .", ["menti"], null, "Everyday verbs", "A2"], ["V24", "Le petit déjeuner est le premier ______ de la journée.", ["repas"], "a meal", "Food & shopping", "A1"], ["V25", "Paul n'aime pas la ville, il habite à la ______ .", ["campagne"], "the countryside", "Places", "A1"], ["V26", "Pour le dîner, je vais acheter une ______ de vin.", ["bouteille"], "a bottle", "Food & shopping", "A1"], ["V27", "Regarde ______ toi !  (opposite of derrière)", ["devant"], "in front of", "Small words", "A1"], ["V28", "Selon la météo, le ______ sera beau demain.", ["temps"], "the weather", "Weather", "A2"], ["V29", "Vous payez par carte ou en ______ ?", ["espèces", "liquide"], "cash (to pay in ___)", "Food & shopping", "A2"], ["V30", "J'ai perdu mes ______ : je ne peux pas ouvrir la porte.", ["clés", "clefs"], "keys", "Home & daily life", "A1"], ["V31", "Le médecin m'a donné une ______ pour acheter des médicaments.", ["ordonnance"], "a prescription", "Health & body", "A2"], ["V32", "Je vais à la ______ pour acheter une baguette.", ["boulangerie"], "the bakery", "Places", "A1"], ["V33", "Pour envoyer une lettre, il faut mettre un ______ sur l'enveloppe.", ["timbre"], "a stamp", "Everyday objects", "A2"], ["V34", "Le train pour Caen part du ______ numéro 3.", ["quai", "voie"], "a (train) platform", "Directions & travel", "A2"], ["V35", "À l'hôtel, je voudrais réserver une ______ pour deux personnes.", ["chambre"], "a (hotel) room", "Directions & travel", "A1"], ["V36", "Il pleut ! N'oublie pas ton ______ .", ["parapluie"], "an umbrella", "Everyday objects", "A1"], ["V37", "Ce sac n'est pas lourd, il est très ______ .", ["léger"], "light (not heavy, masc.)", "Describing things", "A2"], ["V38", "Le film commence à 20 heures et va ______ à 22 heures.", ["finir", "terminer", "se terminer"], "to finish / to end", "Everyday verbs", "A2"], ["V39", "J'ai fini mes études, maintenant je cherche un ______ .", ["emploi", "travail", "poste", "job", "boulot"], "a job", "Work & study", "A2"], ["V40", "Elle est malade : elle a de la ______ , 39 degrés.", ["fièvre"], "a fever", "Health & body", "A2"], ["V41", "Avant le dîner, il faut ______ la table.  (put the plates and glasses on it)", ["mettre"], null, "Home & daily life", "A2"], ["V42", "Après le repas, je ______ la vaisselle.", ["fais", "lave"], null, "Home & daily life", "A2"], ["V43", "Le fils de mon frère, c'est mon ______ .", ["neveu"], "nephew", "Family", "A2"], ["V44", "La mère de ma mère, c'est ma ______ .", ["grand-mère"], "grandmother", "Family", "A1"], ["V45", "En hiver, il y a souvent de la ______ dans les Alpes.", ["neige"], "snow", "Weather", "A1"], ["V46", "J'habite au 6e étage, alors je prends l'______ .", ["ascenseur"], "the lift / elevator", "Home & daily life", "A2"], ["V47", "J'ai mal aux dents, je vais chez le ______ .", ["dentiste"], "the dentist", "Health & body", "A1"], ["V48", "Je n'ai pas compris. Pouvez-vous ______, s'il vous plaît ?", ["répéter"], "to repeat", "Everyday verbs", "A1"], ["V49", "Je ne peux pas te parler maintenant, je suis très ______ .", ["occupé", "occupée"], "busy", "Feelings & states", "A2"], ["V50", "Pour entrer à l'université, je dois m'______ avant le 1er septembre.", ["inscrire"], "to register / to enrol (s'___)", "Work & study", "A2"], ["V51", "Je prépare le dîner dans la ______ .", ["cuisine"], "the kitchen", "Home & daily life", "A1"], ["V52", "Après le dîner, on regarde la télé dans le ______ .", ["salon", "séjour"], "the living room", "Home & daily life", "A1"], ["V53", "Le lait est dans le ______ .", ["frigo", "réfrigérateur", "frigidaire"], "the fridge", "Home & daily life", "A1"], ["V54", "Ne jette pas tes papiers par terre, mets-les à la ______ .", ["poubelle"], "the bin / trash can", "Home & daily life", "A2"], ["V55", "Chaque mois, je paie le ______ de mon appartement.", ["loyer"], "the rent", "Home & daily life", "A2"], ["V56", "La personne qui habite à côté de chez moi, c'est mon ______ .", ["voisin", "voisine"], "neighbour", "People", "A1"], ["V57", "J'achète des médicaments à la ______ .", ["pharmacie"], "the pharmacy / chemist's", "Places", "A1"], ["V58", "Le samedi, j'achète des légumes frais au ______ .", ["marché"], "the market", "Places", "A1"], ["V59", "Au restaurant, à la fin du repas, je demande l'______ .", ["addition"], "the bill / check (restaurant)", "Food & shopping", "A2"], ["V60", "Le service était excellent, alors j'ai laissé un ______ .", ["pourboire"], "a tip (for a waiter)", "Food & shopping", "B1"], ["V61", "Je n'ai pas de ______ : j'ai seulement un billet de 50 euros.", ["monnaie"], "change (coins)", "Food & shopping", "A2"], ["V62", "Ce manteau coûte 500 euros, il est très ______ .", ["cher"], "expensive (masc.)", "Food & shopping", "A1"], ["V63", "L'entrée du musée est ______ : on ne paie pas.", ["gratuite"], null, "Food & shopping", "A2"], ["V64", "Pour prendre le train, il faut acheter un ______ .", ["billet", "ticket"], "a ticket", "Directions & travel", "A1"], ["V65", "Le train part de la ______ à 10 heures.", ["gare"], "the train station", "Directions & travel", "A1"], ["V66", "Le bus n'est pas à l'heure, il est en ______ .", ["retard"], "late (to be ___)", "Time & calendar", "A2"], ["V67", "Je me lève à 5 heures : c'est très ______ .  (opposite of tard)", ["tôt"], "early", "Time & calendar", "A2"], ["V68", "Avant le voyage, je fais ma ______ .", ["valise"], "a suitcase", "Directions & travel", "A2"], ["V69", "Pour voyager à l'étranger, il faut un ______ .", ["passeport"], "a passport", "Directions & travel", "A1"], ["V70", "Au feu rouge, il faut ______ à gauche.", ["tourner"], "to turn", "Directions & travel", "A2"], ["V71", "Pour aller à la gare, continuez tout ______ .", ["droit"], "straight ahead (tout ___)", "Directions & travel", "A2"], ["V72", "Pour traverser la rivière, on passe sur le ______ .", ["pont"], "a bridge", "Places", "A2"], ["V73", "J'ai porté une valise très lourde, maintenant j'ai mal au ______ .", ["dos"], "the back (body)", "Health & body", "A2"], ["V74", "J'ai mal à la ______ , je prends une aspirine.", ["tête"], "the head", "Health & body", "A1"], ["V75", "J'ai trop mangé, j'ai mal au ______ .", ["ventre"], "the stomach / belly", "Health & body", "A2"], ["V76", "Il est enrhumé : il ______ beaucoup.  (coughs)", ["tousse"], null, "Health & body", "A2"], ["V77", "Je ne vois pas bien sans mes ______ .", ["lunettes"], "glasses (to see)", "Everyday objects", "A2"], ["V78", "Pour le travail, il porte une ______ blanche et une cravate.", ["chemise"], "a shirt", "Clothes", "A2"], ["V79", "Il fait froid, mets ton ______ !", ["manteau"], "a coat", "Clothes", "A1"], ["V80", "J'ai froid au cou, je mets une ______ .", ["écharpe"], "a scarf", "Clothes", "A2"], ["V81", "Je mets mes ______ avant de sortir.  (on my feet)", ["chaussures"], "shoes", "Clothes", "A1"], ["V82", "La sœur de mon père, c'est ma ______ .", ["tante"], "aunt", "Family", "A1"], ["V83", "Le fils de mon oncle, c'est mon ______ .", ["cousin"], "cousin (masc.)", "Family", "A1"], ["V84", "La fille de ma sœur, c'est ma ______ .", ["nièce"], "niece", "Family", "A2"], ["V85", "L'homme marié avec ma sœur, c'est son ______ .", ["mari"], "husband", "Family", "A1"], ["V86", "Il n'est pas marié : il est ______ .", ["célibataire"], "single (not married)", "People", "A2"], ["V87", "Prends ton parapluie, il ______ !", ["pleut"], null, "Weather", "A1"], ["V88", "Les arbres bougent beaucoup, il y a du ______ .", ["vent"], "the wind", "Weather", "A2"], ["V89", "Les quatre saisons : l'hiver, le ______ , l'été et l'automne.", ["printemps"], "spring (season)", "Time & calendar", "A1"], ["V90", "Aujourd'hui, c'est jeudi. ______ , c'était mercredi.", ["hier"], "yesterday", "Time & calendar", "A1"], ["V91", "Il y a sept jours dans une ______ .", ["semaine"], "a week", "Time & calendar", "A1"], ["V92", "Janvier est le premier ______ de l'année.", ["mois"], "a month", "Time & calendar", "A1"], ["V93", "À la fin du mois, je reçois mon ______ .", ["salaire"], "a salary", "Work & study", "A2"], ["V94", "En août, je ne travaille pas : je suis en ______ .", ["vacances", "congé"], "on holiday (en ___)", "Work & study", "A1"], ["V95", "J'ai beaucoup étudié pour ______ mon examen.", ["réussir"], "to pass (an exam)", "Work & study", "A2"], ["V96", "Le ______ de français commence à 9 heures.", ["cours"], "a class / lesson", "Work & study", "A1"], ["V97", "Le professeur nous donne des ______ à faire à la maison.", ["devoirs", "exercices"], "homework", "Work & study", "A1"], ["V98", "Je vais ______ un livre à la bibliothèque.", ["emprunter"], "to borrow", "Work & study", "A2"], ["V99", "Elle est infirmière : c'est un ______ difficile.", ["métier", "travail"], "a profession / trade", "Work & study", "A2"], ["V100", "Je ne trouve plus mes clés : je les ai ______ !", ["perdues"], null, "Everyday verbs", "A2"], ["V101", "Ce n'est pas loin, on peut y aller à ______ .", ["pied"], "on foot (à ___)", "Directions & travel", "A2"], ["V102", "Pour payer, vous pouvez utiliser votre ______ bancaire.", ["carte"], "a card (bank ___)", "Food & shopping", "A1"], ["V103", "Je voudrais ______ une table pour quatre personnes ce soir.", ["réserver"], "to book / reserve", "Food & shopping", "A2"], ["V104", "Le magasin ______ à 9 heures et ferme à 19 heures.", ["ouvre"], null, "Everyday verbs", "A1"]];
+/* Checking, diagnosis, sessions, history and text report. Needs core.js and VOCAB. */
+"use strict";
+
+const SLOW_SECONDS = 40;
+const LEVEL_ORDER = ["A1", "A2", "B1"];
+const TIPS = {
+  "Present tense (-er verbs)": "Ending follows the subject, never gender: je/il -e, tu -es, nous -ons, vous -ez, ils -ent.",
+  "Present tense (irregular)": "Drill the key irregulars: être, avoir, aller, faire, venir, prendre, pouvoir, vouloir, dire, voir, boire.",
+  "Passé composé (avoir)": "avoir + past participle. Irregular participles: pris, vu, fait, eu, été, mis, dit, lu, bu, écrit.",
+  "Passé composé (être)": "Movement verbs (DR MRS VANDERTRAMP) and reflexives use être, and the participle agrees: elle est partie.",
+  "Imparfait": "Stem = nous form minus -ons (prenons → pren-), + -ais, -ais, -ait, -ions, -iez, -aient. Only être is irregular (ét-).",
+  "Futur simple": "Infinitive + -ai, -as, -a, -ons, -ez, -ont. Irregular stems: ser-, aur-, ir-, fer-, viendr-, pourr-, voudr-, verr-.",
+  "Conditional": "Future stem + imparfait endings: -ais, -ais, -ait, -ions, -iez, -aient. si + imparfait → conditional.",
+  "COD / COI pronouns": "Does the verb take à before the person? No → le/la/l'/les. Yes → lui/leur. Pronoun goes before the verb (or before avoir).",
+  "Adjective agreement": "Find the noun first, then add -e (feminine) and -s (plural). Irregulars: vieille, belle, nouvelle, gentille, heureuse, blanche, chère.",
+  "Plurals": "Most nouns add -s. Ending in -s/-x/-z: no change (prix). -eau/-eu → -x, -al → -aux, œil → yeux.",
+  "Articles (du / de la / des)": "Some of something: du (masc.), de la (fem.), de l' (vowel), des (plural).",
+  "Negation + de": "After a negative, du/de la/des/un/une all become de (d').",
+  "Quantity + de": "After a quantity (un kilo, une bouteille, beaucoup, un peu), use de alone.",
+  "Articles with likes (le / la / les)": "With aimer, adorer, préférer, détester → le/la/l'/les.",
+  "Possessive pronouns": "The owner picks the word (mien, tien, sien, nôtre, vôtre, leur); the THING owned picks le/la/les. Watch who is speaking.",
+  "Prepositions (chez / à / en / au)": "chez + person, à + city, en + feminine country, au + masculine country, aux + plural country; a place: au marché (à + le), à la gare, à l'hôpital.",
+  "Depuis vs pendant": "depuis = started in the past and still true (+ present); pendant = a finished period (+ passé composé).",
+  "Comparatives": "plus / moins / aussi … que. bon → meilleur(e)(s); the best → le/la/les meilleur(e)(s).",
+  "Relative pronouns (qui / que / où / dont)": "qui = subject, que = object, où = place/time, dont = de + noun (parler de, avoir besoin de, se souvenir de).",
+  "Si clauses": "si + present → future; si + imparfait → conditional. Never the future or conditional right after si.",
+  "Futur proche": "aller (present) + infinitive: je vais partir, nous allons manger.",
+  "Past participle agreement": "être → agrees with the subject. avoir → agrees only with a COD placed BEFORE (je les ai vues, la robe que j'ai achetée); never with a COD after.",
+  "Pronouns y / en": "y = a place or à + thing (j'y vais, j'y pense). en = de + thing, du/de la/des, or a quantity (j'en veux, j'en ai deux).",
+  "Plus-que-parfait": "avait / était (imparfait of the auxiliary) + participle, for an action BEFORE another past action.",
+  "Subjunctive": "il faut que, je veux que, il est important que, je ne pense pas que → subjunctive. je pense que, je sais que → indicative. Stem = ils form minus -ent.",
+  "Venir de / il y a / depuis": "venir de + infinitive = has just done; il y a = ago; depuis = since/for (still true); pendant = for (finished).",
+};
+const VOCAB_TIP = "Make flashcards English → French and say each word in a sentence out loud.";
+const TENSE_HINTS = {
+  "present": "Habits and facts now (d'habitude, tous les jours, le samedi) → present.",
+  "passé composé": "A finished action (hier, la semaine dernière, samedi dernier) → passé composé.",
+  "imparfait": "Past habits and background (autrefois, quand j'étais enfant, à cette époque-là) → imparfait.",
+  "futur simple": "Demain, l'année prochaine → futur simple (one word: je serai, j'irai).",
+  "conditional": "si + imparfait → conditional (j'irais, nous ferions).",
+};
+const VERB_TOPICS = new Set(["Present tense (-er verbs)", "Present tense (irregular)", "Passé composé (avoir)", "Passé composé (être)",
+  "Imparfait", "Futur simple", "Conditional", "Si clauses", "Futur proche", "Plus-que-parfait", "Subjunctive"]);
+const COD_SET = new Set(["le", "la", "l'", "les"]), COI_SET = new Set(["lui", "leur"]);
+const PARTITIVES = new Set(["du", "de la", "de l'", "des", "un", "une"]);
+const AVOIR_SET = new Set(["ai", "as", "a", "avons", "avez", "ont", "avais", "avait", "avions", "aviez", "avaient"]);
+const ETRE_SET = new Set(["suis", "es", "est", "sommes", "etes", "êtes", "sont", "étais", "était", "étions", "étiez", "étaient",
+  "etais", "etait", "etions", "etiez", "etaient"]);
+const POSS_ROOTS = ["mien", "tien", "sien", "notr", "votr", "leur"];
+const ALLER_SET = new Set(["vais", "vas", "va", "allons", "allez", "vont"]);
+
+function normalize(s) {
+  s = (s || "").trim().toLowerCase().replace(/[’`]/g, "'").split(/\s+/).join(" ").replace(/' /g, "'");
+  return s.replace(/^[ .!?;:,]+|[ .!?;:,]+$/g, "");
+}
+const stripAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+function lev(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0)));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const ARTICLES = ["le ", "la ", "les ", "l'", "un ", "une ", "des ", "du ", "de la ", "s'", "se "];
+function stripArticle(s) { for (const a of ARTICLES) if (s.startsWith(a)) return s.slice(a.length); return s; }
+
+function prepared(q, answer) {
+  let a = normalize(answer);
+  let norm = q.answers.map(normalize);
+  if (q.translate) {
+    const pre = normalize(q.prefix || "");
+    if (pre && a.startsWith(pre) && a !== pre) a = a.slice(pre.length).trim();
+    a = stripArticle(a);
+    norm = norm.map(stripArticle);
+  }
+  return [a, norm];
+}
+function check(q, answer) {
+  const [a, norm] = prepared(q, answer);
+  if (norm.includes(a)) return "right";
+  if (norm.map(stripAccents).includes(stripAccents(a))) return "accent";
+  return "wrong";
+}
+function stem(s) {
+  s = stripAccents(s);
+  for (const e of ["es", "s", "e", "x"]) if (s.endsWith(e) && s.length > e.length + 1) return s.slice(0, -e.length);
+  return s;
+}
+function possRoot(s) { s = stripAccents(s); return POSS_ROOTS.find(r => s.includes(r)) || null; }
+
+function diagnose(q, answer) {
+  const topic = q.topic;
+  const [a, norm] = prepared(q, answer);
+  if (!a) return ["Blank", "No answer given."];
+  const alt = q.alt || {};
+  let hit = alt[a];
+  if (!hit) for (const k of Object.keys(alt)) if (stripAccents(k) === stripAccents(a)) { hit = alt[k]; break; }
+  if (hit) {
+    let [kind, why] = hit;
+    if (why.startsWith("__HINT__")) why = TENSE_HINTS[why.slice(8)] || "";
+    return [kind, why];
+  }
+  const sa = stripAccents(a);
+  const c = norm.slice().sort((x, y) => lev(sa, stripAccents(x)) - lev(sa, stripAccents(y)))[0];
+  const sc = stripAccents(c), dist = lev(sa, sc);
+  const aw = a.split(" "), cw = c.split(" ");
+
+  if (topic === "COD / COI pronouns") {
+    if (COD_SET.has(a) && COI_SET.has(c)) return ["COD/COI mix-up", "You used a COD pronoun, but this verb takes à + person → lui / leur."];
+    if (COI_SET.has(a) && COD_SET.has(c)) return ["COD/COI mix-up", "You used a COI pronoun, but this verb takes a direct object → le / la / l' / les."];
+    if ((COD_SET.has(a) && COD_SET.has(c)) || (COI_SET.has(a) && COI_SET.has(c))) {
+      if (["le", "la", "l'"].includes(a) && ["le", "la", "l'"].includes(c)) return ["Elision (l')", "Before a vowel, le / la become l'. Look at the first letter of the verb after the gap."];
+      return ["Pronoun gender/number", "Right type of pronoun, but check singular/plural and masculine/feminine."];
+    }
+  }
+  if ((topic === "Negation + de" || topic === "Quantity + de") && PARTITIVES.has(a)) return ["Article after negative/quantity", "After a negative or a quantity, use de / d' alone."];
+  if ((topic === "Negation + de" || topic === "Quantity + de") && new Set([a, c]).size === 2 && ["de", "d'"].includes(a) && ["de", "d'"].includes(c)) return ["Elision (d')", "Before a vowel, de becomes d'."];
+  if (topic === "Articles with likes (le / la / les)" && (PARTITIVES.has(a) || a === "de")) return ["Article after aimer", "With aimer / adorer / préférer / détester, use le / la / l' / les."];
+  if (topic === "Articles (du / de la / des)") return ["Wrong article", "du = masculine, de la = feminine, de l' = before a vowel, des = plural."];
+  if (topic === "Possessive pronouns") {
+    if (!a.includes(" ") && c.includes(" ")) return ["Missing article", "A possessive pronoun always has le / la / les: le mien, la sienne."];
+    const ra = possRoot(a), rc = possRoot(c);
+    if (ra && rc && ra !== rc) return ["Wrong owner", "The owner chooses the word (mien / tien / sien / nôtre / vôtre / leur). Check who is speaking."];
+    if (ra && ra === rc) return ["Possessive gender/number", "Right owner. le / la / les and the ending follow the THING owned."];
+  }
+  if (topic === "Prepositions (chez / à / en / au)") {
+    if (cw.includes("chez") && !aw.includes("chez")) return ["Wrong preposition", "Use chez + a person: chez le médecin, chez ma mère."];
+    return ["Wrong preposition", TIPS[topic]];
+  }
+  if (VERB_TOPICS.has(topic)) {
+    const isAux = w => AVOIR_SET.has(w) || ETRE_SET.has(w);
+    if (cw.length === 2 && isAux(cw[0])) {
+      const [auxC, partC] = cw;
+      if (aw.length === 1 && lev(sa, stripAccents(partC)) <= 2) return ["Missing auxiliary", "Passé composé needs avoir or être + past participle."];
+      if (aw.length === 2 && isAux(aw[0])) {
+        const [auxA, partA] = aw;
+        if (AVOIR_SET.has(auxA) !== AVOIR_SET.has(auxC)) return ["Wrong auxiliary (avoir/être)", "Movement verbs and reflexives use être; most others use avoir."];
+        const pa = stripAccents(partA), pc = stripAccents(partC);
+        if (stem(partA) === stem(partC) || ((pa.startsWith(pc) || pc.startsWith(pa)) && Math.abs(pa.length - pc.length) <= 2))
+          return ["Participle agreement", "With être, the participle agrees with the subject (+e, +s)."];
+        return ["Wrong past participle", `The past participle is “${partC}”.`];
+      }
+    }
+    if (aw.length === 2 && ALLER_SET.has(aw[0]) && cw.length === 1) return ["Futur proche instead of futur simple", "The futur simple is one word: je serai, nous irons."];
+    if ((topic === "Futur simple" || topic === "Conditional") && (sa.slice(-3) === sc.slice(-3) || sa.slice(-4) === sc.slice(-4)))
+      return ["Wrong future stem", "Irregular stems: ser-, aur-, ir-, fer-, viendr-, pourr-, voudr-, verr-."];
+    if (dist <= 3 && sa.slice(0, 2) === sc.slice(0, 2)) return ["Conjugation (ending)", "Right verb, wrong ending. Check the subject and the tense."];
+    return ["Wrong verb form or tense", TIPS[topic] || ""];
+  }
+  if (/(re|ir|oir)$/.test(sc) && sa.endsWith("er") && dist <= 2) return ["Wrong infinitive ending", `This verb ends in -${sc.endsWith("oir") ? "oir" : sc.slice(-2)}, not -er: “${c}”.`];
+  if (aw.length < cw.length && aw.every(w => cw.includes(w))) return ["Missing word", `Part of the answer is missing: “${c}”.`];
+  if (topic === "Plurals") return ["Plural form", TIPS["Plurals"]];
+  const [longer, shorter] = sc.length >= sa.length ? [sc, sa] : [sa, sc];
+  if (stem(a) === stem(c) || (longer.startsWith(shorter) && longer.length - shorter.length > 0 && longer.length - shorter.length <= 3 && shorter.length >= 3))
+    return ["Gender/number agreement", "Right word, wrong ending. Check -e (feminine) and -s (plural)."];
+  if (sc.length >= 4 && dist <= Math.max(1, Math.round(sc.length * 0.34))) return ["Spelling", `Very close. The spelling is “${c}”.`];
+  if (q.kind === "V") return ["Vocabulary (didn't know the word)", `The word is “${c}”.`];
+  return ["Wrong word/structure", TIPS[topic] || ""];
+}
+
+// ---------------------------------------------------------------------------
+// Vocabulary questions
+// ---------------------------------------------------------------------------
+function vocabQ(item) {
+  const [vid, sentence, answers, english, topic, level] = item;
+  if (english && R.rand() < 0.4) {
+    const m = english.match(/\(([^()]*?)\s*___\)/);
+    return { id: vid, prompt: `In French: ${english}`, answers: answers.slice(), topic, level, kind: "V", translate: true, prefix: m ? m[1].trim() : "" };
+  }
+  return { id: vid, prompt: sentence, answers: answers.slice(), topic, level, kind: "V" };
+}
+
+// ---------------------------------------------------------------------------
+// History (browser localStorage, wrapped so it never breaks the quiz)
+// ---------------------------------------------------------------------------
+const STORE_KEY = "french_quiz_history_v1";
+const Store = {
+  load() {
+    let h = {};
+    try { h = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { h = {}; }
+    h.sessions = h.sessions || []; h.missed = h.missed || {}; h.seen = h.seen || {};
+    return h;
+  },
+  save(h) { try { localStorage.setItem(STORE_KEY, JSON.stringify(h)); } catch (e) { /* storage unavailable */ } },
+};
+
+// ---------------------------------------------------------------------------
+// Sessions
+// ---------------------------------------------------------------------------
+function makeGrammarQ(topics, idx = null, tense = null) {
+  let q;
+  if (tense) q = genVerb(tense);
+  else {
+    const list = topics || CORE_TOPICS;
+    const t = idx === null ? R.weighted(list, list.map(x => x[2])) : list[idx];
+    q = t[1] === null ? staticQ(R.choice(STATIC_GRAMMAR)) : t[1]();
+  }
+  q.kind = q.kind || "G"; q.id = q.id || "gen";
+  return q;
+}
+function grammarSession(n, opts = {}) {
+  const out = [], seen = new Set();
+  let tries = 0;
+  while (out.length < n && tries < n * 50) {
+    tries++;
+    const list = opts.both ? (R.rand() < 0.5 ? CORE_TOPICS : B1_TOPICS) : opts.topics;
+    const q = makeGrammarQ(list, opts.both ? null : (opts.idx ?? null), opts.tense || null);
+    if (seen.has(q.prompt)) continue;
+    seen.add(q.prompt); out.push(q);
+  }
+  return out;
+}
+function vocabSession(n, history) {
+  const ranked = VOCAB.map(v => [v, (history.seen[v[0]] || 0) + R.rand() * 0.5]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  return ranked.slice(0, n).map(vocabQ);
+}
+function mixedSession(n, history) {
+  const nv = Math.floor(n / 3);
+  return R.shuffle(grammarSession(n - nv, { both: true }).concat(vocabSession(nv, history)));
+}
+
+function recordResults(history, mode, results) {
+  for (const r of results) {
+    const q = r.q;
+    if (q.kind === "V") history.seen[q.id] = (history.seen[q.id] || 0) + 1;
+    const key = q.prompt;
+    if (r.result === "wrong") {
+      const item = history.missed[key] || { q, count: 0 };
+      item.count += 1; history.missed[key] = item;
+    } else if (history.missed[key]) {
+      history.missed[key].count -= 1;
+      if (history.missed[key].count <= 0) delete history.missed[key];
+    }
+  }
+  const total = results.length, correct = results.filter(r => r.result !== "wrong").length;
+  const secs = results.reduce((s, r) => s + r.secs, 0);
+  history.sessions.push({ date: localStamp(), mode, score: correct, total,
+    avg_secs: Math.round(secs / total * 10) / 10 });
+  history.sessions = history.sessions.slice(-50);
+  Store.save(history);
+}
+
+function localStamp() {
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+function fmtTime(s) { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`; }
+
+// Analysis used by both the on-screen report and the text download
+function analyse(results) {
+  for (const r of results) if (r.result === "wrong" && !r.kind) [r.kind, r.why] = diagnose(r.q, r.answer);
+  const total = results.length, correct = results.filter(r => r.result !== "wrong").length;
+  const totalTime = results.reduce((s, r) => s + r.secs, 0);
+  const byLevel = {};
+  for (const r of results) { const l = r.q.level; byLevel[l] = byLevel[l] || [0, 0]; byLevel[l][1]++; if (r.result !== "wrong") byLevel[l][0]++; }
+  const wrong = results.filter(r => r.result === "wrong");
+  const count = arr => arr.reduce((m, k) => (m[k] = (m[k] || 0) + 1, m), {});
+  const kinds = Object.entries(count(wrong.map(r => r.kind))).sort((a, b) => b[1] - a[1]);
+  const missed = count(wrong.map(r => r.q.topic)), seen = count(results.map(r => r.q.topic));
+  const weak = Object.entries(missed).sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ topic: t, n, of: seen[t], tip: TIPS[t] || VOCAB_TIP }));
+  const strong = Object.keys(seen).filter(t => !missed[t] && seen[t] >= 2);
+  const slow = results.filter(r => r.secs > SLOW_SECONDS);
+  const accents = results.filter(r => r.result === "accent").map(r => r.q.answers[0]);
+  const flash = wrong.filter(r => r.q.kind === "V").map(r => r.q.answers[0]);
+  return { total, correct, totalTime, byLevel, kinds, weak, strong, slow, accents, flash };
+}
+
+function textReport(mode, results) {
+  const A = analyse(results), L = [], p = s => L.push(s);
+  const bar = "═".repeat(64), thin = "─".repeat(64);
+  p(bar); p("  FRENCH QUIZ REPORT");
+  p(`  Date: ${localStamp()}    Mode: ${mode}`);
+  p(`  Score: ${A.correct} / ${A.total}  (${Math.round(100 * A.correct / A.total)}%)`);
+  p(`  Time: ${fmtTime(A.totalTime)} total · ${fmtTime(A.totalTime / A.total)} per question · ${A.slow.length} slow (over ${SLOW_SECONDS}s)`);
+  p(bar);
+  results.forEach((r, i) => {
+    const q = r.q, mark = { right: "✓", accent: "✓*", wrong: "✗" }[r.result];
+    p(""); p(`  ${String(i + 1).padStart(2)}. ${mark}  [${q.level}] ${q.topic}   (${fmtTime(r.secs)})${r.secs > SLOW_SECONDS ? "  ⏱ SLOW" : ""}`);
+    p(`      ${q.prompt}`); p(`      Your answer:    ${r.answer || "(blank)"}`);
+    if (r.result !== "right") p(`      Correct answer: ${q.answers[0]}${q.answers.length > 1 ? `  (also accepted: ${q.answers.slice(1).join(", ")})` : ""}`);
+    if (r.result === "accent") p("      Mistake: Accents. Right word, check the accents.");
+    if (r.result === "wrong") p(`      Mistake: ${r.kind}. ${r.why}`);
+  });
+  p(""); p(thin); p("  BY LEVEL");
+  for (const l of LEVEL_ORDER) if (A.byLevel[l]) p(`    ${l}:  ${A.byLevel[l][0]} / ${A.byLevel[l][1]}`);
+  p(""); p(thin); p("  TYPES OF MISTAKES");
+  if (!A.kinds.length && !A.accents.length) p("    None this session. Excellent !");
+  for (const [k, n] of A.kinds) p(`    • ${k}: ${n}`);
+  if (A.accents.length) p(`    • Accents (counted correct): ${A.accents.length} → ${A.accents.join(", ")}`);
+  p(""); p(thin); p("  WEAK AREAS (topics)");
+  if (!A.weak.length) p("    None this session.");
+  for (const w of A.weak) { p(`    • ${w.topic}  (${w.n} of ${w.of} missed)`); p(`      Tip: ${w.tip}`); }
+  if (A.flash.length) p(`    Words for your flashcards: ${A.flash.join(", ")}`);
+  p(""); p(thin); p(`  SLOW ANSWERS (over ${SLOW_SECONDS} seconds)`);
+  if (!A.slow.length) p("    None. Good pace !");
+  for (const r of A.slow) p(`    • ${fmtTime(r.secs)}  [${r.q.level}] ${r.q.topic}  (${r.result === "wrong" ? "wrong" : "right"}): ${r.q.prompt}`);
+  if (A.strong.length) { p(""); p(thin); p("  STRONG AREAS"); for (const t of A.strong) p(`    • ${t}`); }
+  p(""); p(bar);
+  return L.join("\n") + "\n";
+}
+
+if (typeof module !== "undefined") module.exports = { R, check, diagnose, normalize, grammarSession, vocabSession, mixedSession,
+  makeGrammarQ, CORE_TOPICS, B1_TOPICS, TENSE_TOPICS, VOCAB_REF: () => VOCAB, vocabQ, analyse, textReport, recordResults, Store, localStamp, fmtTime,
+  genVerb, genPronoun, genSiClause, genAgreement, genYEn, genRelative, genPqp, genSubjunctive, genTimeExpr, genSuperlative, genComparative };
+
+/* Page behaviour */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let history = Store.load();
+  let state = { mode: null, topic: null, count: 20 };
+  let run = null, timerId = null, lastRun = null;
+
+  const MODES = [
+    { id: "core", t: "Core grammar", d: "Tenses, pronouns, agreement, articles, prepositions…", tag: "A1–A2" },
+    { id: "b1", t: "B1 grammar", d: "Si clauses, agreement, y / en, dont, subjunctive…", tag: "B1" },
+    { id: "vocab", t: "Active vocabulary", d: "104 everyday words, least-practised first", tag: "A1–B1" },
+    { id: "mixed", t: "Mixed", d: "Core + B1 grammar + vocabulary together", tag: "All" },
+    { id: "topic", t: "Choose a topic", d: "Drill one grammar point at a time", tag: "Focus" },
+    { id: "review", t: "Review my mistakes", d: "Questions you got wrong before", tag: "" },
+  ];
+  const show = id => ["home", "quiz", "results"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  const reviewItems = () => Object.values(history.missed).filter(v => v.count > 0).map(v => v.q);
+
+  function renderChips() {
+    const done = history.sessions.length, saved = reviewItems().length;
+    const last = history.sessions[history.sessions.length - 1];
+    $("chips").innerHTML = `<span class="chip"><b>${done}</b> session${done === 1 ? "" : "s"}</span>` +
+      `<span class="chip"><b>${saved}</b> saved mistake${saved === 1 ? "" : "s"}</span>` +
+      (last ? `<span class="chip">Last: <b>${last.score}/${last.total}</b></span>` : "");
+  }
+  function renderSessions() {
+    const s = history.sessions.slice(-6).reverse();
+    $("sessions").innerHTML = s.length ? s.map(x => `<div><span>${esc(x.date)} · ${esc(x.mode)}</span><span><b>${x.score} / ${x.total}</b> · ${x.avg_secs}s each</span></div>`).join("")
+      : "<div><span>No sessions yet. Your scores will appear here.</span></div>";
+  }
+  function renderModes() {
+    const saved = reviewItems().length;
+    $("modes").innerHTML = MODES.map(m => {
+      const tag = m.id === "review" ? `${saved} saved` : m.tag;
+      const dis = m.id === "review" && !saved ? "disabled" : "";
+      return `<button class="mode ${state.mode === m.id ? "selected" : ""}" data-mode="${m.id}" ${dis}>
+        <span class="tag ${m.id === "review" ? "red" : ""}">${esc(tag)}</span><span class="t">${m.t}</span><span class="d">${m.d}</span></button>`;
+    }).join("");
+    $("modes").querySelectorAll(".mode").forEach(b => b.onclick = () => pickMode(b.dataset.mode));
+  }
+  function renderTopics() {
+    const core = CORE_TOPICS.map((t, i) => ({ key: `core:${i}`, name: t[0] }))
+      .concat(TENSE_TOPICS.map(([name, t]) => ({ key: `tense:${t}`, name: `Verb tenses: ${name}` })));
+    const b1 = B1_TOPICS.map((t, i) => ({ key: `b1:${i}`, name: t[0] }));
+    const btn = x => `<button class="topic ${state.topic === x.key ? "on" : ""}" data-key="${x.key}">${esc(x.name)}</button>`;
+    $("coreTopics").innerHTML = core.map(btn).join("");
+    $("b1Topics").innerHTML = b1.map(btn).join("");
+    document.querySelectorAll(".topic").forEach(b => b.onclick = () => { state.topic = b.dataset.key; renderTopics(); showCounts(); });
+  }
+  function maxCount() {
+    if (state.mode === "vocab") return VOCAB.length;
+    if (state.mode === "review") return reviewItems().length;
+    return 100;
+  }
+  function showCounts() {
+    const max = maxCount();
+    const opts = [5, 10, 15, 20, 30, 50].filter(n => n <= max);
+    if (!opts.includes(max) && max < 50) opts.push(max);
+    if (!opts.includes(state.count)) state.count = opts.includes(20) ? 20 : opts[opts.length - 1];
+    $("counts").innerHTML = opts.map(n => `<button class="pill ${state.count === n ? "on" : ""}" data-n="${n}">${n}</button>`).join("") +
+      `<span class="hint" style="margin-left:6px">or</span><input class="num" id="customN" type="number" min="1" max="${max}" placeholder="other" aria-label="Number of questions">`;
+    $("counts").querySelectorAll(".pill").forEach(b => b.onclick = () => { state.count = +b.dataset.n; showCounts(); });
+    $("customN").oninput = e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= max) { state.count = v; $("counts").querySelectorAll(".pill").forEach(p => p.classList.remove("on")); } };
+    $("countHint").textContent = `About ${Math.max(1, Math.round(state.count * 15 / 60))} minute${state.count * 15 >= 90 ? "s" : ""} at a steady pace.`;
+    $("countPanel").classList.remove("hidden");
+  }
+  function pickMode(id) {
+    state.mode = id; state.topic = null;
+    renderModes();
+    $("topicPanel").classList.toggle("hidden", id !== "topic");
+    $("countPanel").classList.add("hidden");
+    if (id === "topic") { renderTopics(); $("topicPanel").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    else { showCounts(); $("countPanel").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  }
+  function modeLabel() {
+    if (state.mode !== "topic") return MODES.find(m => m.id === state.mode).t;
+    const [k, v] = state.topic.split(":");
+    if (k === "core") return CORE_TOPICS[+v][0];
+    if (k === "b1") return B1_TOPICS[+v][0];
+    return "Verb tenses: " + TENSE_TOPICS.find(t => t[1] === v)[0];
+  }
+  function buildQuestions() {
+    const n = state.count;
+    switch (state.mode) {
+      case "core": return grammarSession(n, { topics: CORE_TOPICS });
+      case "b1": return grammarSession(n, { topics: B1_TOPICS });
+      case "vocab": return vocabSession(n, history);
+      case "mixed": return mixedSession(n, history);
+      case "review": return R.sample(reviewItems(), Math.min(n, reviewItems().length));
+      case "topic": {
+        const [k, v] = state.topic.split(":");
+        if (k === "core") return grammarSession(n, { topics: CORE_TOPICS, idx: +v });
+        if (k === "b1") return grammarSession(n, { topics: B1_TOPICS, idx: +v });
+        return grammarSession(n, { tense: v });
+      }
+    }
+  }
+
+  // ---------------- Quiz ----------------
+  const ACCENTS = ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "ù", "û", "œ", "'"];
+  $("accents").innerHTML = ACCENTS.map(a => `<button type="button" data-c="${a}">${a}</button>`).join("");
+  $("accents").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const inp = $("answer"), s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, s) + b.dataset.c + inp.value.slice(e);
+    inp.focus(); inp.setSelectionRange(s + 1, s + 1);
+  });
+
+  function promptHTML(p) {
+    let h = esc(p).replace(/_{6}/, '<span class="blank">&nbsp;</span>');
+    h = h.replace(/\s{2}\(([^()]*)\)\s*$/, ' <span class="hint">($1)</span>');
+    return h;
+  }
+  function startQuiz() {
+    const qs = buildQuestions();
+    if (!qs || !qs.length) return;
+    run = { label: modeLabel(), qs, i: 0, results: [], t0: 0 };
+    show("quiz"); window.scrollTo(0, 0); showQuestion();
+  }
+  function showQuestion() {
+    const q = run.qs[run.i];
+    $("qcount").textContent = `Question ${run.i + 1} of ${run.qs.length}`;
+    $("bar").style.width = `${(run.i / run.qs.length) * 100}%`;
+    $("prompt").innerHTML = promptHTML(q.prompt);
+    $("answer").value = ""; $("err").textContent = "";
+    $("nextBtn").textContent = run.i === run.qs.length - 1 ? "Finish" : "Next";
+    $("answer").focus();
+    run.t0 = performance.now();
+    clearInterval(timerId);
+    const tick = () => {
+      const s = (performance.now() - run.t0) / 1000;
+      $("timer").textContent = fmtTime(s);
+      $("timer").classList.toggle("slow", s > SLOW_SECONDS);
+    };
+    tick(); timerId = setInterval(tick, 500);
+  }
+  $("answerForm").onsubmit = e => {
+    e.preventDefault();
+    const ans = $("answer").value.trim();
+    if (!ans) { $("err").textContent = "Type an answer first, or a ? if you don't know."; $("answer").focus(); return; }
+    const q = run.qs[run.i];
+    const typed = ans === "?" ? "" : ans;
+    run.results.push({ q, answer: typed, result: typed ? check(q, typed) : "wrong", secs: (performance.now() - run.t0) / 1000 });
+    run.i++;
+    if (run.i >= run.qs.length) finish(); else showQuestion();
+  };
+  $("answer").oninput = () => { $("err").textContent = ""; };
+  $("stopBtn").onclick = () => finish();
+
+  // ---------------- Results ----------------
+  function finish() {
+    clearInterval(timerId);
+    if (!run.results.length) { show("home"); return; }
+    recordResults(history, run.label, run.results);
+    lastRun = { label: run.label, results: run.results };
+    renderResults(lastRun);
+    show("results"); window.scrollTo(0, 0);
+    renderChips(); renderSessions(); renderModes();
+  }
+  function renderResults({ label, results }) {
+    const A = analyse(results), pct = Math.round(100 * A.correct / A.total);
+    const col = pct >= 80 ? "var(--green)" : pct >= 55 ? "var(--accent)" : "var(--red)";
+    $("ring").style.background = `conic-gradient(${col} ${pct * 3.6}deg, var(--line) 0)`;
+    $("pct").textContent = pct + "%"; $("frac").textContent = `${A.correct} / ${A.total}`;
+    $("verdict").textContent = pct >= 90 ? "Excellent !" : pct >= 75 ? "Très bien !" : pct >= 55 ? "Bon travail" : "Keep going: this is how you learn";
+    $("modeLine").textContent = label;
+    $("stats").innerHTML = `<div class="stat"><b>${fmtTime(A.totalTime)}</b>total time</div>
+      <div class="stat"><b>${fmtTime(A.totalTime / A.total)}</b>per question</div>
+      <div class="stat"><b>${A.slow.length}</b>slow (over 40s)</div>`;
+    $("levels").innerHTML = LEVEL_ORDER.filter(l => A.byLevel[l]).map(l => {
+      const [c, t] = A.byLevel[l];
+      return `<div class="lvl"><b>${l}</b><div class="track"><div class="fill" style="width:${(c / t) * 100}%"></div></div><span>${c} / ${t}</span></div>`;
+    }).join("") || '<span class="hint">—</span>';
+    $("kinds").innerHTML = (A.kinds.map(([k, n]) => `<span class="tagc">${esc(k)} · ${n}</span>`).join("") +
+      (A.accents.length ? `<span class="tagc amber">Accents (counted correct) · ${A.accents.length}</span>` : "")) ||
+      '<span class="tagc green">No mistakes. Excellent !</span>';
+    $("weakPanel").classList.toggle("hidden", !A.weak.length);
+    $("weak").innerHTML = A.weak.map(w => `<div class="weak"><b>${esc(w.topic)}</b> <span class="n">· ${w.n} of ${w.of} missed</span>
+      <div class="tip">${esc(w.tip)}</div></div>`).join("") + (A.flash.length ? `<div class="hint">Words for your flashcards: <b>${esc(A.flash.join(", "))}</b></div>` : "");
+    $("slowPanel").classList.toggle("hidden", !A.slow.length);
+    $("slow").innerHTML = A.slow.map(r => `<div class="qwhy">⏱ <b>${fmtTime(r.secs)}</b> · ${esc(r.q.topic)} (${r.result === "wrong" ? "wrong" : "right"}): ${esc(r.q.prompt)}</div>`).join("") +
+      '<div class="hint" style="margin-top:8px">Slow but right means you know it, but it isn\'t automatic yet. Drill these for speed.</div>';
+    $("strongPanel").classList.toggle("hidden", !A.strong.length);
+    $("strong").innerHTML = A.strong.map(t => `<span class="tagc green">${esc(t)}</span>`).join("");
+    $("qlist").innerHTML = results.map((r, i) => {
+      const q = r.q, sym = { right: "✓", accent: "✓", wrong: "✗" }[r.result];
+      const your = r.answer ? esc(r.answer) : "(no answer)";
+      const extra = q.answers.length > 1 ? ` <span class="hint">(also accepted: ${esc(q.answers.slice(1).join(", "))})</span>` : "";
+      let ans;
+      if (r.result === "right") ans = `<span class="yours ok">${your}</span>`;
+      else ans = `<span class="yours">${your}</span> → <span class="correct">${esc(q.answers[0])}</span>${extra}`;
+      const why = r.result === "wrong" ? `<div class="qwhy"><b>${esc(r.kind)}.</b> ${esc(r.why)}</div>`
+        : r.result === "accent" ? '<div class="qwhy"><b>Accents.</b> Right word, check the accents.</div>' : "";
+      return `<li class="qitem"><span class="mark ${r.result}">${sym}</span><div>
+        <div class="qmeta">${i + 1} · ${q.level} · ${esc(q.topic)} · ${fmtTime(r.secs)}${r.secs > SLOW_SECONDS ? ' · <span class="slowtag">slow</span>' : ""}</div>
+        <div class="qp">${promptHTML(q.prompt)}</div><div class="qa">${ans}</div>${why}</div></li>`;
+    }).join("");
+  }
+  $("downloadBtn").onclick = () => {
+    if (!lastRun) return;
+    const blob = new Blob([textReport(lastRun.label, lastRun.results)], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `French_quiz_report_${localStamp().replace(/[: ]/g, "-")}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $("againBtn").onclick = () => { if (state.mode === "review" && !reviewItems().length) { goHome(); return; } startQuiz(); };
+  $("homeBtn").onclick = () => goHome();
+  function goHome() { show("home"); renderModes(); if (state.mode) { if (state.mode === "topic") renderTopics(); if (state.mode !== "topic" || state.topic) showCounts(); } window.scrollTo(0, 0); }
+  $("startBtn").onclick = () => startQuiz();
+
+  let clearArmed = false;
+  $("clearBtn").onclick = () => {
+    if (!clearArmed) { clearArmed = true; $("clearBtn").textContent = "Click again to confirm: this deletes your scores and saved mistakes"; setTimeout(() => { clearArmed = false; $("clearBtn").textContent = "Clear my history"; }, 5000); return; }
+    history = { sessions: [], missed: {}, seen: {} }; Store.save(history); clearArmed = false;
+    $("clearBtn").textContent = "History cleared"; renderChips(); renderSessions(); renderModes();
+  };
+
+  renderChips(); renderSessions(); renderModes();
+})();
+
+</script>
+</body>
+</html>
