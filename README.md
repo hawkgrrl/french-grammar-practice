@@ -4,7 +4,7 @@ A French grammar and vocabulary quiz. Grammar questions are generated fresh ever
 
 ## The easy way: use it in your browser
 
-**Open this link:** `https://hawkgrrl.github.io/french-quiz/`
+**Open this link:** `https://hawkgrrl.github.io/french-grammar-practice/`
 
 That's it. Nothing to install. It works on a computer, a tablet or a phone.
 
