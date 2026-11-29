@@ -1,0 +1,60 @@
+name: Build double-click apps
+
+# Run it from the Actions tab ("Run workflow"), or automatically
+# whenever you create a release tag such as v1.0
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: FrenchQuiz-Windows
+          - os: macos-latest
+            artifact: FrenchQuiz-Mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+      - name: Build the app
+        run: pyinstaller --onefile --name FrenchQuiz french_quiz.py
+      - name: Zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/FrenchQuiz.exe -DestinationPath FrenchQuiz-Windows.zip
+      - name: Zip (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          chmod +x dist/FrenchQuiz
+          cd dist && ditto -c -k --keepParent FrenchQuiz ../FrenchQuiz-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish the apps on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('build-{0}', github.run_number) }}
+          name: French quiz apps ${{ github.ref_type == 'tag' && github.ref_name || format('(build {0})', github.run_number) }}
+          files: |
+            FrenchQuiz-Windows.zip
+            FrenchQuiz-Mac.zip
