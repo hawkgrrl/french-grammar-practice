@@ -126,6 +126,23 @@ input.num { width: 76px; font: inherit; padding: 7px 10px; border: 1px solid var
 .sessions div { display: flex; justify-content: space-between; border-top: 1px dashed var(--line); padding: 5px 0; }
 footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; text-align: center; }
 .hidden { display: none !important; }
+body.wide .wrap { max-width: 1200px; }
+.qlayout { display: block; }
+.qlayout.with-chart { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .qlayout.with-chart { grid-template-columns: 1fr; } }
+.chartpane { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 16px 16px 10px; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; }
+@media (max-width: 960px) { .chartpane { position: static; max-height: none; margin-top: 18px; } }
+.ctitle { font-family: var(--head); font-size: 17px; margin: 0 0 6px; }
+.cnotes { margin: 6px 0 4px; padding-left: 18px; font-size: 14px; color: var(--ink-soft); }
+.cnotes li { margin-bottom: 4px; }
+.chartbtn { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.chartbtn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.qhead .right { display: flex; gap: 8px; align-items: center; }
+.weak .showchart { margin-top: 6px; }
+.weak .chartbox { margin-top: 10px; max-width: 420px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.chartlist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chartview { max-width: 440px; }
 </style>
 </head>
 <body>
@@ -158,6 +175,12 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; text-align: c
         <button class="btn" id="startBtn">Start</button>
       </div>
     </div>
+    <div class="panel hidden" id="chartsPanel">
+      <h3>Grammar charts</h3>
+      <p class="hint" style="margin-top:-4px">The same charts appear beside the questions while you practise.</p>
+      <div class="chartlist" id="chartList"></div>
+      <div class="chartview" id="chartView"></div>
+    </div>
     <div class="panel" id="historyPanel">
       <h3>Your recent sessions</h3>
       <div class="sessions" id="sessions"></div>
@@ -169,8 +192,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; text-align: c
 
   <!-- QUIZ -->
   <section id="quiz" class="hidden">
-    <div class="qhead"><span id="qcount"></span><span class="timer" id="timer">0s</span></div>
+    <div class="qhead"><span id="qcount"></span><span class="right"><button class="chartbtn" id="chartToggle" type="button">Show help chart</button><span class="timer" id="timer">0s</span></span></div>
     <div class="progress"><div id="bar"></div></div>
+    <div class="qlayout" id="qlayout"><div class="qmain">
     <div class="qcard">
       <p class="prompt" id="prompt"></p>
       <form class="answer" id="answerForm" autocomplete="off">
@@ -184,6 +208,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13.5px; text-align: c
       <span>Press Enter to go to the next question. No corrections until the end.</span>
       <button class="linkish" id="stopBtn">Stop and see my results</button>
     </div>
+    </div><aside class="chartpane hidden" id="chartPane" aria-label="Help chart"></aside></div>
   </section>
 
   <!-- RESULTS -->
@@ -1188,6 +1213,275 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
   makeGrammarQ, CORE_TOPICS, B1_TOPICS, TENSE_TOPICS, VOCAB_REF: () => VOCAB, vocabQ, analyse, textReport, recordResults, Store, localStamp, fmtTime,
   genVerb, genPronoun, genSiClause, genAgreement, genYEn, genRelative, genPqp, genSubjunctive, genTimeExpr, genSuperlative, genComparative };
 
+/* Grammar flowcharts: each chart is a chain of yes/no questions. "Oui" goes right to an answer box,
+   "Non" goes down to the next question, and the last box is the answer when every question was "Non". */
+"use strict";
+
+const CHARTS = {
+  codcoi: {
+    title: "COD or COI pronoun?",
+    start: "Find the verb",
+    steps: [
+      { q: "Does the verb take à before the person?", a: "COI: lui (one) · leur (several)", tone: "teal" },
+      { q: "Is it plural?", a: "les", tone: "purple" },
+      { q: "Is it feminine?", a: "la (l' before a vowel)", tone: "purple" },
+    ],
+    end: "le (l' before a vowel)", endTone: "purple",
+    notes: ["COD verbs: voir, appeler, aider, inviter, attendre, écouter.",
+      "COI verbs: parler à, téléphoner à, dire à, écrire à, répondre à, demander à.",
+      "Last step: the pronoun goes before the verb, or before avoir/être: je l'ai vue, je vais lui parler."],
+  },
+  yen: {
+    title: "Which pronoun: y, en, le/la/les or lui/leur?",
+    start: "What does the pronoun replace?",
+    steps: [
+      { q: "A place, or à + a thing? (à Paris, en France, penser à…)", a: "y", tone: "teal" },
+      { q: "de + a thing, du/de la/des, or a quantity?", a: "en", tone: "teal" },
+      { q: "A person after à? (parler à Marie)", a: "lui / leur", tone: "purple" },
+    ],
+    end: "le / la / l' / les (direct object)", endTone: "purple",
+    notes: ["j'y vais · j'y pense · j'en veux · j'en ai deux · j'en ai besoin.",
+      "Negative: je n'y vais pas · je n'en veux pas."],
+  },
+  tense: {
+    title: "Which tense?",
+    start: "Find the time word first",
+    steps: [
+      { q: "Is there si + imparfait in the sentence?", a: "Conditional: -rais, -rait, -raient", tone: "purple" },
+      { q: "An action BEFORE another past action?", a: "Plus-que-parfait: avait / était + participle", tone: "purple" },
+      { q: "A finished past event? (hier, samedi dernier)", a: "Passé composé: ai / suis + participle", tone: "teal" },
+      { q: "Past habit or background? (autrefois, quand j'étais…)", a: "Imparfait: -ais, -ait, -aient", tone: "teal" },
+      { q: "The future? (demain, l'année prochaine)", a: "Futur simple: je serai, j'irai", tone: "teal" },
+    ],
+    end: "Present: d'habitude, tous les jours, le samedi", endTone: "teal",
+    notes: ["Irregular future stems: ser-, aur-, ir-, fer-, viendr-, pourr-, voudr-, verr-.",
+      "Imparfait stem = nous form minus -ons (prenons → pren-). Only être is irregular: ét-."],
+  },
+  si: {
+    title: "Si clauses",
+    start: "Look at the OTHER half of the sentence",
+    steps: [
+      { q: "Is the gap right after si?", a: "Only present or imparfait. Never future or conditional.", tone: "coral" },
+      { q: "Does the si half have the present?", a: "Future (or a command): Si tu viens, on ira…", tone: "teal" },
+    ],
+    end: "si + imparfait → conditional: S'il avait le temps, il viendrait.", endTone: "purple",
+    notes: ["si + present → future: Si j'ai le temps, j'irai au marché.",
+      "si + imparfait → conditional: Si j'avais le temps, j'irais au marché.",
+      "si + il / ils → s'il / s'ils."],
+  },
+  pc: {
+    title: "Passé composé: avoir or être, and agreement",
+    start: "Look at the verb",
+    steps: [
+      { q: "Reflexive (se lever) or DR MRS VANDERTRAMP?", a: "être + agree with the subject: elle est partie", tone: "purple" },
+      { q: "avoir, with the COD BEFORE the verb? (la, les, que…)", a: "Agree with that COD: je les ai vues", tone: "coral" },
+    ],
+    end: "avoir, no agreement: elle a mangé les pommes", endTone: "teal",
+    notes: ["DR MRS VANDERTRAMP: devenir, revenir, monter, rester, sortir, venir, aller, naître, descendre, entrer, rentrer, tomber, retourner, arriver, mourir, partir.",
+      "Agreement: + e (feminine), + s (plural), + es (feminine plural)."],
+  },
+  rel: {
+    title: "qui, que, où or dont?",
+    start: "Look right after the gap",
+    steps: [
+      { q: "Is the next word a verb? (no other subject)", a: "qui: la femme qui habite…", tone: "teal" },
+      { q: "Is the noun a place or a time?", a: "où: la ville où j'habite", tone: "teal" },
+      { q: "Does the verb take de? (parler de, avoir besoin de…)", a: "dont: le livre dont j'ai besoin", tone: "purple" },
+    ],
+    end: "que (a subject follows): le livre que je lis", endTone: "teal",
+    notes: ["Quick test for dont: put the noun back after the verb. If you need de, use dont.",
+      "que becomes qu' before a vowel: le film qu'il regarde."],
+  },
+  articles: {
+    title: "du, de, le… which article?",
+    start: "Look before the gap",
+    steps: [
+      { q: "Is the sentence negative? (ne… pas)", a: "de / d': je ne bois pas de café", tone: "coral" },
+      { q: "Is there a quantity? (beaucoup, un kilo, une bouteille…)", a: "de / d': un kilo de pommes", tone: "coral" },
+      { q: "A verb of liking? (aimer, adorer, préférer, détester)", a: "le / la / l' / les", tone: "teal" },
+    ],
+    end: "Some: du (m.) · de la (f.) · de l' (vowel) · des (pl.)", endTone: "purple",
+    notes: ["J'aime beaucoup le fromage (liking) ≠ je mange beaucoup de fromage (quantity)."],
+  },
+  poss: {
+    title: "Possessive pronouns: le mien, la tienne…",
+    start: "Step 1: who owns it?",
+    steps: [
+      { q: "Is the owner moi or toi? (who is speaking?)", a: "mien (moi) · tien (toi)", tone: "teal" },
+      { q: "Is the owner lui or elle?", a: "sien", tone: "teal" },
+      { q: "Is the owner nous or vous?", a: "nôtre · vôtre", tone: "teal" },
+    ],
+    end: "eux / elles → leur", endTone: "teal",
+    notes: ["Then the THING owned picks le / la / les and the ending: le mien · la mienne · les miens · les miennes.",
+      "The owner's gender never matters: a woman's bag is le mien.",
+      "Tu as ta clé ? — Oui, c'est la mienne (the speaker flips toi → moi)."],
+  },
+  prep: {
+    title: "à, en, au, aux or chez?",
+    start: "What comes after the gap?",
+    steps: [
+      { q: "A person, or someone's home or shop? (médecin, Marie)", a: "chez: chez le médecin", tone: "purple" },
+      { q: "A city?", a: "à: à Paris", tone: "teal" },
+      { q: "A feminine country? (most end in -e)", a: "en: en France", tone: "teal" },
+      { q: "A masculine country?", a: "au: au Canada", tone: "teal" },
+      { q: "A plural country?", a: "aux: aux États-Unis", tone: "teal" },
+    ],
+    end: "A place: au marché · à la gare · à l'hôpital", endTone: "teal",
+    notes: ["à + le = au · à + les = aux. Transport: en voiture, en train, à pied."],
+  },
+  time: {
+    title: "depuis, pendant, il y a or venir de?",
+    start: "What does the time phrase mean?",
+    steps: [
+      { q: "Just happened? (has just done it)", a: "venir de + infinitive: je viens d'arriver", tone: "purple" },
+      { q: "Started in the past and STILL true?", a: "depuis + present: j'habite ici depuis 2 ans", tone: "teal" },
+      { q: "A point in the past (… ago)?", a: "il y a: je suis arrivée il y a un mois", tone: "teal" },
+    ],
+    end: "pendant (a finished period): j'ai vécu à Lyon pendant 2 ans", endTone: "teal",
+    notes: [],
+  },
+  subj: {
+    title: "Subjunctive or indicative?",
+    start: "Look at the words before que",
+    steps: [
+      { q: "Necessity, wish, importance or emotion? (il faut que, je veux que)", a: "Subjunctive", tone: "purple" },
+      { q: "A negative opinion or doubt? (je ne pense pas que)", a: "Subjunctive", tone: "purple" },
+    ],
+    end: "Certainty or opinion (je pense que, je sais que) → indicative", endTone: "teal",
+    notes: ["Build it: ils form minus -ent + e, es, e, ions, iez, ent (ils prennent → que je prenne).",
+      "Irregular: être (sois), avoir (aie), aller (aille), faire (fasse), pouvoir (puisse), vouloir (veuille), savoir (sache)."],
+  },
+  adj: {
+    title: "Adjective agreement",
+    start: "Find the noun it describes",
+    steps: [
+      { q: "Is the noun feminine?", a: "+ e (feminine plural: + es)", tone: "purple" },
+      { q: "Is the noun plural?", a: "+ s", tone: "teal" },
+    ],
+    end: "Masculine singular: no change", endTone: "teal",
+    notes: ["Irregular: vieux → vieille · beau → belle · nouveau → nouvelle · gentil → gentille · heureux → heureuse · blanc → blanche · cher → chère.",
+      "A mixed group (men + women) is masculine plural."],
+  },
+  comp: {
+    title: "Comparatives and superlatives",
+    start: "What are you comparing?",
+    steps: [
+      { q: "More / less / as … as?", a: "plus · moins · aussi + adjective + que", tone: "teal" },
+      { q: "Better? (bon)", a: "meilleur(e)(s) que", tone: "purple" },
+      { q: "The most / the least?", a: "le / la / les plus (moins) + adjective", tone: "purple" },
+    ],
+    end: "The best: le / la / les meilleur(e)(s)", endTone: "purple",
+    notes: ["le / la / les and meilleur agree with the noun: les meilleures tartes."],
+  },
+  plural: {
+    title: "Plurals",
+    start: "Look at the end of the word",
+    steps: [
+      { q: "Ends in -s, -x or -z?", a: "No change: un prix → des prix", tone: "teal" },
+      { q: "Ends in -eau or -eu?", a: "+ x: gâteaux, jeux", tone: "purple" },
+      { q: "Ends in -al?", a: "-aux: journal → journaux", tone: "purple" },
+    ],
+    end: "+ s (you usually can't hear it)", endTone: "teal",
+    notes: ["Exceptions: œil → yeux · travail → travaux · festival → festivals · pneu → pneus · bijou, genou → -oux."],
+  },
+  check: {
+    title: "Before moving on: check your answer",
+    start: "Write your answer",
+    steps: [
+      { q: "Is it a verb?", a: "Match the subject and the time word", tone: "purple" },
+      { q: "Adjective or participle?", a: "Agree with the noun: + e, + s", tone: "purple" },
+      { q: "Is it a noun?", a: "Singular or plural? Accents?", tone: "purple" },
+      { q: "Is it a pronoun?", a: "Use the COD / COI chart", tone: "teal" },
+    ],
+    end: "Reread the whole sentence", endTone: "gray",
+    notes: ["Watch your vowel order: neige, nuageux, il pleut, réussir."],
+  },
+};
+
+const TOPIC_CHART = {
+  "COD / COI pronouns": "codcoi", "Pronouns y / en": "yen", "Si clauses": "si",
+  "Present tense (-er verbs)": "tense", "Present tense (irregular)": "tense", "Imparfait": "tense", "Futur simple": "tense",
+  "Conditional": "tense", "Plus-que-parfait": "tense", "Futur proche": "tense",
+  "Passé composé (avoir)": "pc", "Passé composé (être)": "pc", "Past participle agreement": "pc",
+  "Relative pronouns (qui / que / où / dont)": "rel",
+  "Articles (du / de la / des)": "articles", "Negation + de": "articles", "Quantity + de": "articles",
+  "Articles with likes (le / la / les)": "articles", "Possessive pronouns": "poss",
+  "Prepositions (chez / à / en / au)": "prep", "Depuis vs pendant": "time", "Venir de / il y a / depuis": "time",
+  "Subjunctive": "subj", "Adjective agreement": "adj", "Comparatives": "comp", "Plurals": "plural",
+};
+const chartForTopic = topic => CHARTS[TOPIC_CHART[topic]] ? TOPIC_CHART[topic] : "check";
+
+// ---------------------------------------------------------------------------
+// SVG renderer
+// ---------------------------------------------------------------------------
+const TONES = {
+  teal: ["#E1F5EE", "#0F6E56", "#085041"], purple: ["#EEEDFE", "#534AB7", "#3C3489"],
+  coral: ["#FAECE7", "#993C1D", "#712B13"], gray: ["#F1EFE8", "#5F5E5A", "#2C2C2A"],
+};
+function wrapText(text, max) {
+  const words = text.split(" "), lines = [];
+  let cur = "";
+  for (const w of words) {
+    if (cur && (cur + " " + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function chartSVG(key) {
+  const c = CHARTS[key];
+  const W = 360, cx = 104, dw = 200, bx = 228, bw = 126, LH = 15;
+  const xe = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const parts = [];
+  const text = (x, y, lines, cls, color, weight = 400, size = 12.5) => lines.map((l, i) =>
+    `<text x="${x}" y="${y + i * LH}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="${weight}" fill="${color}">${xe(l)}</text>`).join("");
+  let y = 14;
+  // start pill
+  const sl = wrapText(c.start, 25);
+  const sh = 18 + sl.length * LH;
+  parts.push(`<rect x="${cx - 98}" y="${y}" width="196" height="${sh}" rx="${sh / 2}" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>`);
+  parts.push(text(cx, y + 9 + LH / 2, sl, "", "#2C2C2A", 600));
+  y += sh;
+  const arrowDown = (y1, y2, label) => {
+    parts.push(`<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2 - 3}" stroke="#5F5E5A" stroke-width="1.2" marker-end="url(#ah)"/>`);
+    if (label) parts.push(`<text x="${cx + 8}" y="${(y1 + y2) / 2}" font-size="11" fill="#5F5E5A" dominant-baseline="central">${label}</text>`);
+  };
+  c.steps.forEach((s, i) => {
+    const ql = wrapText(s.q, 17), al = wrapText(s.a, 17);
+    const dh = Math.max(70, 36 + ql.length * LH * 1.55);
+    arrowDown(y, y + 26, i === 0 ? "" : "Non");
+    y += 26;
+    const cy = y + dh / 2;
+    parts.push(`<polygon points="${cx},${y} ${cx + dw / 2},${cy} ${cx},${y + dh} ${cx - dw / 2},${cy}" fill="#F7F5EF" stroke="#5F5E5A" stroke-width="1"/>`);
+    parts.push(text(cx, cy - ((ql.length - 1) * LH) / 2, ql, "", "#2C2C2A", 600, 12));
+    const [fill, stroke, ink] = TONES[s.tone] || TONES.teal;
+    const bh = 16 + al.length * LH;
+    parts.push(`<line x1="${cx + dw / 2}" y1="${cy}" x2="${bx - 3}" y2="${cy}" stroke="#5F5E5A" stroke-width="1.2" marker-end="url(#ah)"/>`);
+    parts.push(`<text x="${(cx + dw / 2 + bx) / 2}" y="${cy - 9}" text-anchor="middle" font-size="11" fill="#5F5E5A">Oui</text>`);
+    parts.push(`<rect x="${bx}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`);
+    parts.push(text(bx + bw / 2, cy - ((al.length - 1) * LH) / 2, al, "", ink, 600, 12));
+    y += dh;
+  });
+  arrowDown(y, y + 26, "Non");
+  y += 26;
+  const el = wrapText(c.end, 26);
+  const eh = 18 + el.length * LH;
+  const [ef, es, ei] = TONES[c.endTone] || TONES.teal;
+  parts.push(`<rect x="${cx - 98}" y="${y}" width="196" height="${eh}" rx="8" fill="${ef}" stroke="${es}" stroke-width="1"/>`);
+  parts.push(text(cx, y + 9 + LH / 2, el, "", ei, 600, 12));
+  y += eh + 10;
+  return `<svg viewBox="0 0 ${W} ${y}" width="100%" role="img" aria-label="${xe(c.title)}" xmlns="http://www.w3.org/2000/svg" style="font-family: var(--body)">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    ${parts.join("")}</svg>`;
+}
+function chartHTML(key) {
+  const c = CHARTS[key];
+  const notes = c.notes.length ? `<ul class="cnotes">${c.notes.map(n => `<li>${n.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</li>`).join("")}</ul>` : "";
+  return `<h3 class="ctitle">${c.title}</h3>${chartSVG(key)}${notes}`;
+}
+
+if (typeof module !== "undefined") module.exports = { CHARTS, TOPIC_CHART, chartForTopic, chartSVG, chartHTML };
+
 /* Page behaviour */
 (function () {
   const $ = id => document.getElementById(id);
@@ -1203,6 +1497,7 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
     { id: "mixed", t: "Mixed", d: "Core + B1 grammar + vocabulary together", tag: "All" },
     { id: "topic", t: "Choose a topic", d: "Drill one grammar point at a time", tag: "Focus" },
     { id: "review", t: "Review my mistakes", d: "Questions you got wrong before", tag: "" },
+    { id: "charts", t: "Grammar charts", d: "Flowcharts for every grammar decision", tag: "Help" },
   ];
   const show = id => ["home", "quiz", "results"].forEach(s => $(s).classList.toggle("hidden", s !== id));
   const reviewItems = () => Object.values(history.missed).filter(v => v.count > 0).map(v => v.q);
@@ -1255,11 +1550,20 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
     $("countHint").textContent = `About ${Math.max(1, Math.round(state.count * 15 / 60))} minute${state.count * 15 >= 90 ? "s" : ""} at a steady pace.`;
     $("countPanel").classList.remove("hidden");
   }
+  function renderChartList(active) {
+    const keys = Object.keys(CHARTS);
+    active = active || keys[0];
+    $("chartList").innerHTML = keys.map(k => `<button class="chartbtn ${k === active ? "on" : ""}" data-k="${k}">${esc(CHARTS[k].title)}</button>`).join("");
+    $("chartList").querySelectorAll(".chartbtn").forEach(b => b.onclick = () => renderChartList(b.dataset.k));
+    $("chartView").innerHTML = chartHTML(active);
+  }
   function pickMode(id) {
     state.mode = id; state.topic = null;
     renderModes();
     $("topicPanel").classList.toggle("hidden", id !== "topic");
+    $("chartsPanel").classList.toggle("hidden", id !== "charts");
     $("countPanel").classList.add("hidden");
+    if (id === "charts") { renderChartList(); $("chartsPanel").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (id === "topic") { renderTopics(); $("topicPanel").scrollIntoView({ behavior: "smooth", block: "start" }); }
     else { showCounts(); $("countPanel").scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
@@ -1301,10 +1605,32 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
     h = h.replace(/\s{2}\(([^()]*)\)\s*$/, ' <span class="hint">($1)</span>');
     return h;
   }
+  const PREF_KEY = "french_quiz_chart_pref";
+  function chartPref(mode) {
+    try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); if (mode in p) return p[mode]; } catch (e) { }
+    return mode === "topic";
+  }
+  function setChartPref(mode, on) {
+    try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); p[mode] = on; localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) { }
+  }
+  function applyChart() {
+    const on = run && run.chartOn;
+    $("chartToggle").textContent = on ? "Hide help chart" : "Show help chart";
+    $("chartToggle").classList.toggle("on", !!on);
+    $("qlayout").classList.toggle("with-chart", !!on);
+    $("chartPane").classList.toggle("hidden", !on);
+    document.body.classList.toggle("wide", !!on);
+    if (on) {
+      const key = chartForTopic(run.qs[Math.min(run.i, run.qs.length - 1)].topic);
+      if ($("chartPane").dataset.key !== key) { $("chartPane").innerHTML = chartHTML(key); $("chartPane").dataset.key = key; }
+    }
+  }
+  $("chartToggle").onclick = () => { run.chartOn = !run.chartOn; setChartPref(state.mode, run.chartOn); applyChart(); $("answer").focus(); };
   function startQuiz() {
     const qs = buildQuestions();
     if (!qs || !qs.length) return;
-    run = { label: modeLabel(), qs, i: 0, results: [], t0: 0 };
+    run = { label: modeLabel(), qs, i: 0, results: [], t0: 0, chartOn: chartPref(state.mode) };
+    $("chartPane").dataset.key = "";
     show("quiz"); window.scrollTo(0, 0); showQuestion();
   }
   function showQuestion() {
@@ -1314,6 +1640,7 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
     $("prompt").innerHTML = promptHTML(q.prompt);
     $("answer").value = ""; $("err").textContent = "";
     $("nextBtn").textContent = run.i === run.qs.length - 1 ? "Finish" : "Next";
+    applyChart();
     $("answer").focus();
     run.t0 = performance.now();
     clearInterval(timerId);
@@ -1340,6 +1667,7 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
   // ---------------- Results ----------------
   function finish() {
     clearInterval(timerId);
+    document.body.classList.remove("wide");
     if (!run.results.length) { show("home"); return; }
     recordResults(history, run.label, run.results);
     lastRun = { label: run.label, results: run.results };
@@ -1365,8 +1693,18 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
       (A.accents.length ? `<span class="tagc amber">Accents (counted correct) · ${A.accents.length}</span>` : "")) ||
       '<span class="tagc green">No mistakes. Excellent !</span>';
     $("weakPanel").classList.toggle("hidden", !A.weak.length);
-    $("weak").innerHTML = A.weak.map(w => `<div class="weak"><b>${esc(w.topic)}</b> <span class="n">· ${w.n} of ${w.of} missed</span>
-      <div class="tip">${esc(w.tip)}</div></div>`).join("") + (A.flash.length ? `<div class="hint">Words for your flashcards: <b>${esc(A.flash.join(", "))}</b></div>` : "");
+    $("weak").innerHTML = A.weak.map(w => {
+      const key = TOPIC_CHART[w.topic];
+      const btn = key ? `<div class="showchart"><button class="chartbtn" data-chart="${key}">Show the chart</button></div><div class="chartbox hidden"></div>` : "";
+      return `<div class="weak"><b>${esc(w.topic)}</b> <span class="n">· ${w.n} of ${w.of} missed</span>
+      <div class="tip">${esc(w.tip)}</div>${btn}</div>`;
+    }).join("") + (A.flash.length ? `<div class="hint">Words for your flashcards: <b>${esc(A.flash.join(", "))}</b></div>` : "");
+    $("weak").querySelectorAll("button[data-chart]").forEach(b => b.onclick = () => {
+      const box = b.parentElement.nextElementSibling, open = box.classList.contains("hidden");
+      if (open && !box.innerHTML) box.innerHTML = chartHTML(b.dataset.chart);
+      box.classList.toggle("hidden", !open);
+      b.textContent = open ? "Hide the chart" : "Show the chart"; b.classList.toggle("on", open);
+    });
     $("slowPanel").classList.toggle("hidden", !A.slow.length);
     $("slow").innerHTML = A.slow.map(r => `<div class="qwhy">⏱ <b>${fmtTime(r.secs)}</b> · ${esc(r.q.topic)} (${r.result === "wrong" ? "wrong" : "right"}): ${esc(r.q.prompt)}</div>`).join("") +
       '<div class="hint" style="margin-top:8px">Slow but right means you know it, but it isn\'t automatic yet. Drill these for speed.</div>';
@@ -1397,7 +1735,7 @@ if (typeof module !== "undefined") module.exports = { R, check, diagnose, normal
   };
   $("againBtn").onclick = () => { if (state.mode === "review" && !reviewItems().length) { goHome(); return; } startQuiz(); };
   $("homeBtn").onclick = () => goHome();
-  function goHome() { show("home"); renderModes(); if (state.mode) { if (state.mode === "topic") renderTopics(); if (state.mode !== "topic" || state.topic) showCounts(); } window.scrollTo(0, 0); }
+  function goHome() { document.body.classList.remove("wide"); show("home"); renderModes(); if (state.mode === "charts") { renderChartList(); } else if (state.mode) { if (state.mode === "topic") renderTopics(); if (state.mode !== "topic" || state.topic) showCounts(); } window.scrollTo(0, 0); }
   $("startBtn").onclick = () => startQuiz();
 
   let clearArmed = false;
